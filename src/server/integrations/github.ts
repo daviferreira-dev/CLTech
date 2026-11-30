@@ -2,6 +2,7 @@
 // de candidatura — qualquer falha (404, privado, rate limit, timeout) grava
 // UNAVAILABLE com motivo e NUNCA propaga exceção.
 
+import { logSafeError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
 import { recomputeJobMatchesForCandidate } from "@/server/matching/recompute";
 import { keepAlive } from "@/server/background";
@@ -101,7 +102,7 @@ export async function collectGithubProfile(
 
     // Gatilho 2 (FR-034): GitHub sincronizado — recalcula o match com todas as vagas
     // publicadas. Fire-and-forget, não atrasa a resposta da sincronização.
-    keepAlive(recomputeJobMatchesForCandidate(candidateId).catch(() => {}));
+    keepAlive(recomputeJobMatchesForCandidate(candidateId).catch((err) => logSafeError("matching:recompute", err)));
 
     return { ok: true };
   } catch (err) {

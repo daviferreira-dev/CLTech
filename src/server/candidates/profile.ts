@@ -1,6 +1,6 @@
 // RF02 / FR-009: visualizar e editar dados básicos do candidato.
 import { prisma } from "@/lib/prisma";
-import { Errors } from "@/lib/errors";
+import { Errors, logSafeError } from "@/lib/errors";
 import { decryptOrNull, encryptOrNull } from "@/server/crypto";
 import type { UpdateProfileInput } from "@/lib/validation/profile";
 import type { ProfileDetails } from "@/lib/profile-details";
@@ -122,7 +122,7 @@ export async function updateProfile(
   });
 
   // FR-708: tecnologias do perfil contam no match — mesmo gatilho fire-and-forget do upload.
-  if (input.technologies !== undefined) keepAlive(recomputeJobMatchesForCandidate(candidate.id).catch(() => {}));
+  if (input.technologies !== undefined) keepAlive(recomputeJobMatchesForCandidate(candidate.id).catch((err) => logSafeError("matching:recompute", err)));
 
   return getProfile(userId);
 }
