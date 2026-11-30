@@ -8,22 +8,17 @@ import { Errors } from "@/lib/errors";
 import { changePasswordSchema, forgotPasswordSchema, resetPasswordSchema } from "@/lib/validation/auth";
 import { sendMail } from "@/server/email/mailer";
 import { passwordChangedEmail, passwordResetEmail } from "@/server/email/templates/password";
-import { LIMITS, hit, minutesUntil, retryMessage } from "@/server/auth/rate-limit";
+import { LIMITS, enforce } from "@/server/auth/rate-limit";
 
 const TOKEN_TTL_MS = 60 * 60_000;
 
 const appUrl = () => process.env.NEXTAUTH_URL ?? "http://localhost:3000";
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
-async function limit(limits: Parameters<typeof hit>[0]) {
-  const blocked = await hit(limits);
-  if (blocked) throw Errors.tooManyRequests(retryMessage(minutesUntil(blocked)));
-}
-
 /** Mesma resposta para e-mail existente ou não: quem chama não sabe se algo foi enviado. */
 export async function requestPasswordReset(raw: unknown, ip: string): Promise<void> {
   const { email } = forgotPasswordSchema.parse(raw);
-  await limit([LIMITS.resetIp(ip), LIMITS.resetEmail(email)]);
+  await enforce([LIMITS.resetIp(ip), LIMITS.resetEmail(email)]);
 
   const user = await prisma.user.findUnique({ where: { email }, select: { id: true, name: true, email: true } });
   if (!user) return;
@@ -36,7 +31,7 @@ export async function requestPasswordReset(raw: unknown, ip: string): Promise<vo
       data: { tokenHash: hashToken(token), userId: user.id, expiresAt: new Date(Date.now() + TOKEN_TTL_MS) },
     }),
   ]);
-  await sendMail(passwordResetEmail({ to: user.email, name: user.name, token, appUrl: appUrl() }));
+  await sendMail(passwordResetEmail({ to: user.email, name: user.name, token, appUrl: appUrl() }), { moment: "PASSWORD_RESET", userId: user.id });
 }
 
 async function setPassword(user: { id: string; name: string; email: string }, password: string) {
@@ -44,13 +39,13 @@ async function setPassword(user: { id: string; name: string; email: string }, pa
     where: { id: user.id },
     data: { passwordHash: await argon2.hash(password), passwordChangedAt: new Date() },
   });
-  await sendMail(passwordChangedEmail({ to: user.email, name: user.name, appUrl: appUrl() }));
+  await sendMail(passwordChangedEmail({ to: user.email, name: user.name, appUrl: appUrl() }), { moment: "PASSWORD_CHANGED", userId: user.id });
 }
 
 /** Uso único: o token sai da tabela no mesmo DELETE que o valida (dois cliques não trocam duas vezes). */
 export async function resetPassword(raw: unknown, ip: string): Promise<{ email: string }> {
   const { token, password } = resetPasswordSchema.parse(raw);
-  await limit([LIMITS.resetIp(ip)]);
+  await enforce([LIMITS.resetIp(ip)]);
 
   const [row] = await prisma.$queryRaw<{ userId: string }[]>`
     DELETE FROM "PasswordResetToken" WHERE "tokenHash" = ${hashToken(token)} AND "expiresAt" > now() RETURNING "userId"`;
@@ -65,7 +60,7 @@ export async function resetPassword(raw: unknown, ip: string): Promise<{ email: 
 
 export async function changePassword(userId: string, raw: unknown): Promise<{ email: string }> {
   const { currentPassword, password } = changePasswordSchema.parse(raw);
-  await limit([LIMITS.changePassword(userId)]);
+  await enforce([LIMITS.changePassword(userId)]);
 
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { id: true, name: true, email: true, passwordHash: true } });
   if (!user.passwordHash) {

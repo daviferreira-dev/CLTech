@@ -6,6 +6,7 @@
 import type { Prisma, RejectionReason } from "@prisma/client";
 
 export interface Straggler {
+  id: string;
   currentStage: { type: string };
   candidate: { user: { name: string; email: string } };
 }
@@ -25,6 +26,7 @@ export async function closeStragglers(
   const affected = await tx.application.findMany({
     where,
     select: {
+      id: true,
       currentStage: { select: { type: true } },
       candidate: { select: { user: { select: { name: true, email: true } } } },
     },

@@ -18,6 +18,16 @@ export interface MailMessage {
   text: string;
 }
 
+/**
+ * O que identifica o envio no log de falha, para saber a quem reenviar. Nunca o e-mail do
+ * destinatário: o applicationId (ou userId) leva até ele pelo banco.
+ */
+export interface MailContext {
+  moment: string;
+  applicationId?: string;
+  userId?: string;
+}
+
 let transporter: Transporter | null | undefined;
 
 function getTransporter(): Transporter | null {
@@ -33,6 +43,10 @@ function getTransporter(): Transporter | null {
     port,
     // 465 é TLS direto; 587/25 sobem pra TLS via STARTTLS.
     secure: port === 465,
+    // Reaproveita a conexão SMTP entre envios da mesma instância (encerrar vaga manda um e-mail
+    // por candidato). 2 conexões: o Gmail recusa muitas simultâneas da mesma conta.
+    pool: true,
+    maxConnections: 2,
     auth: { user: SMTP_USER, pass: SMTP_PASS },
     connectionTimeout: ATTEMPT_TIMEOUT_MS,
     greetingTimeout: ATTEMPT_TIMEOUT_MS,
@@ -58,7 +72,15 @@ function isPermanent(err: unknown): boolean {
   return typeof code === "number" && code >= 500;
 }
 
-export async function sendMail(message: MailMessage): Promise<void> {
+function describe(context?: MailContext): string {
+  if (!context) return "";
+  const parts = [`moment=${context.moment}`];
+  if (context.applicationId) parts.push(`applicationId=${context.applicationId}`);
+  if (context.userId) parts.push(`userId=${context.userId}`);
+  return ` [${parts.join(" ")}]`;
+}
+
+export async function sendMail(message: MailMessage, context?: MailContext): Promise<void> {
   const transport = getTransporter();
   if (!transport) return;
   for (let attempt = 0; ; attempt++) {
@@ -67,7 +89,7 @@ export async function sendMail(message: MailMessage): Promise<void> {
       return;
     } catch (err) {
       if (isPermanent(err) || attempt >= RETRY_DELAYS_MS.length) {
-        logSafeError(`email:envio falhou após ${attempt + 1} tentativa(s)`, err);
+        logSafeError(`email:envio falhou após ${attempt + 1} tentativa(s)${describe(context)}`, err);
         return;
       }
       await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt]));
