@@ -1,0 +1,2 @@
+# PDF de teste é texto ASCII: sem isto o autocrlf troca as quebras e invalida os offsets do xref.
+*.pdf binary

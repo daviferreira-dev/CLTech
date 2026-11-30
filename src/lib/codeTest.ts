@@ -2,11 +2,9 @@
 // pelas telas. Nada aqui depende de Prisma.
 
 /**
- * D5 (decidido em 20/10/2026): teto de execuções de teste antes da submissão final e
- * execuções simultâneas por candidato. Valores únicos aqui para facilitar o ajuste.
+ * D5 (decidido em 20/10/2026): teto de execuções de teste antes da submissão final.
  */
 export const MAX_TEST_RUNS = 20;
-export const MAX_CONCURRENT_RUNS_PER_CANDIDATE = 1;
 
 /** Limites do tempo de prova configurável pelo recrutador, em minutos. */
 export const MIN_TIME_LIMIT_MINUTES = 5;
@@ -18,7 +16,6 @@ export const MAX_CASE_TIME_LIMIT_SECONDS = 10;
 
 /** Linguagens que o sandbox sabe executar. `Challenge.languages` usa estas chaves. */
 export const CODE_LANGUAGES = ["python", "javascript", "typescript", "java", "cpp", "go"] as const;
-export type CodeLanguage = (typeof CODE_LANGUAGES)[number];
 
 export const LANGUAGE_LABEL: Record<string, string> = {
   python: "Python",
