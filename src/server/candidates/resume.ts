@@ -3,7 +3,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { ApiError, Errors, logSafeError } from "@/lib/errors";
-import { uploadPrivateObject } from "@/server/storage";
+import { deletePrivateObjects, uploadPrivateObject } from "@/server/storage";
 import { encrypt, encryptOrNull } from "@/server/crypto";
 import { MAX_RESUME_SIZE_BYTES, ALLOWED_RESUME_MIME_TYPES } from "@/lib/validation/profile";
 import { extractText } from "@/server/matching/text-extract";
@@ -108,4 +108,55 @@ export async function uploadResume(
 async function publishedJobTechnologies(): Promise<string[]> {
   const jobs = await prisma.job.findMany({ where: { status: "PUBLISHED" }, select: { technologies: true } });
   return [...new Set(jobs.flatMap((job) => job.technologies))];
+}
+
+/**
+ * Remove o currículo do perfil (relato do testador). Toda versão do candidato que nenhuma
+ * candidatura usa é apagada (registro e arquivo), a vigente e as antigas. As que estão em
+ * candidatura ficam, só deixam de ser a vigente: o recrutador daquela vaga continua vendo o
+ * currículo enviado (apagar tudo é a exclusão de conta, LGPD). A compatibilidade é
+ * recalculada sem o texto do arquivo.
+ */
+export async function removeCurrentResume(
+  userId: string,
+): Promise<{ keptForApplications: boolean; fileDeleted: boolean }> {
+  const current = await prisma.resume.findFirst({
+    where: { isCurrent: true, candidate: { userId } },
+    select: { id: true, candidateId: true },
+  });
+  if (!current) throw Errors.notFound("Currículo");
+
+  const unused = await prisma.resume.findMany({
+    where: { candidateId: current.candidateId, applications: { none: {} } },
+    select: { id: true, storageKey: true },
+  });
+  const deletedKeys: string[] = [];
+  let currentDeleted = false;
+  for (const resume of unused) {
+    try {
+      await prisma.resume.delete({ where: { id: resume.id } });
+      deletedKeys.push(resume.storageKey);
+      if (resume.id === current.id) currentDeleted = true;
+    } catch (err) {
+      // P2003: candidatura criada agora mesmo com esta versão (Application -> Resume é
+      // RESTRICT), ela fica. P2025: outra remoção simultânea já apagou.
+      const code = (err as { code?: string }).code;
+      if (code === "P2025" && resume.id === current.id) throw Errors.notFound("Currículo");
+      if (code !== "P2003" && code !== "P2025") throw err;
+    }
+  }
+  // Só sobram versões em candidatura; nenhuma continua vigente.
+  await prisma.resume.updateMany({ where: { candidateId: current.candidateId, isCurrent: true }, data: { isCurrent: false } });
+
+  let fileDeleted = true;
+  try {
+    await deletePrivateObjects(deletedKeys);
+  } catch (err) {
+    // Registro já apagado: o objeto cifrado sem registro não é lido por ninguém e a remoção vale.
+    logSafeError("resume-remove storage", err);
+    fileDeleted = false;
+  }
+
+  keepAlive(recomputeJobMatchesForCandidate(current.candidateId).catch(() => {}));
+  return { keptForApplications: !currentDeleted, fileDeleted };
 }

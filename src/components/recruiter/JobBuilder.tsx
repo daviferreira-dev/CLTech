@@ -803,7 +803,7 @@ export function JobBuilder({ jobId }: { jobId?: string }) {
       <ConfirmDialog
         open={confirmClose}
         title="Encerrar esta vaga?"
-        description="Ela deixa de aparecer para os candidatos e não recebe novas candidaturas. Todos os candidatos ainda em andamento serão reprovados e recebem o e-mail “Vaga encerrada”. Não dá para reabrir depois."
+        description="Ela deixa de aparecer para os candidatos e não recebe novas candidaturas. Todos os candidatos ainda em andamento serão reprovados e recebem o e-mail “Vaga encerrada”. Dá para reabrir depois em Minhas vagas, mas quem for reprovado agora continua reprovado."
         confirmLabel="Confirmar encerramento"
         loading={closing}
         onCancel={() => setConfirmClose(false)}

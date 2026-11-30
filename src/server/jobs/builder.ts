@@ -6,7 +6,7 @@ import { Errors, ApiError, logSafeError } from "@/lib/errors";
 import { recomputeJobMatchesForJob } from "@/server/matching/recompute";
 import type { CreateJobInput, UpdateJobInput, SetStagesInput, StageEmailInput } from "@/lib/validation/jobs";
 import { codeTestConfigSchema } from "@/lib/validation/challenges";
-import { MAX_POSITIONS, MIN_POSITIONS } from "@/lib/processStages";
+import { MAX_POSITIONS, MIN_POSITIONS, positionsOf } from "@/lib/processStages";
 import { isCodeTestConfigComplete, MAX_TEST_RUNS, type CodeTestStageConfig } from "@/lib/codeTest";
 import { keepAlive } from "@/server/background";
 import { notifyApplicationClosed } from "@/server/email/notify";
@@ -323,12 +323,15 @@ export interface RecruiterJobListItem {
   status: "DRAFT" | "PUBLISHED" | "CLOSED";
   candidateCount: number;
   createdAt: Date;
+  archived: boolean;
 }
 
-export async function listRecruiterJobs(): Promise<RecruiterJobListItem[]> {
+/** Lista padrão sem as arquivadas; `archived` mostra só as arquivadas (filtro "Arquivadas"). */
+export async function listRecruiterJobs({ archived = false }: { archived?: boolean } = {}): Promise<RecruiterJobListItem[]> {
   const jobs = await prisma.job.findMany({
+    where: { archivedAt: archived ? { not: null } : null },
     orderBy: { createdAt: "desc" },
-    select: { id: true, title: true, status: true, createdAt: true, _count: { select: { applications: true } } },
+    select: { id: true, title: true, status: true, createdAt: true, archivedAt: true, _count: { select: { applications: true } } },
   });
   return jobs.map((job) => ({
     id: job.id,
@@ -336,7 +339,68 @@ export async function listRecruiterJobs(): Promise<RecruiterJobListItem[]> {
     status: job.status,
     candidateCount: job._count.applications,
     createdAt: job.createdAt,
+    archived: job.archivedAt !== null,
   }));
+}
+
+/**
+ * Exclui de vez um rascunho sem candidaturas. Candidatura em Job é ON DELETE CASCADE, por isso
+ * a condição vai no próprio DELETE: nada que tenha candidatura some por engano.
+ */
+export async function deleteDraftJob(jobId: string): Promise<void> {
+  const { count } = await prisma.job.deleteMany({ where: { id: jobId, status: "DRAFT", applications: { none: {} } } });
+  if (count === 1) return;
+  const job = await prisma.job.findUnique({ where: { id: jobId }, select: { status: true } });
+  if (!job) throw Errors.notFound("Vaga", true);
+  if (job.status !== "DRAFT") throw Errors.conflict("NOT_DRAFT", "Só rascunhos podem ser excluídos. Vaga encerrada pode ser arquivada.");
+  throw Errors.conflict("HAS_APPLICATIONS", "Este rascunho tem candidaturas e não pode ser excluído.");
+}
+
+/**
+ * Reabre CLOSED -> PUBLISHED. Regra: não mexe em candidaturas. Quem foi reprovado no
+ * encerramento já recebeu o e-mail "Vaga encerrada" e continua reprovado (desfazer
+ * contradiria o e-mail); a vaga volta a receber candidaturas novas. Bloqueia quando todas as
+ * posições já foram preenchidas (a vaga fechou pela aprovação final) e quando está arquivada.
+ */
+export async function reopenJob(jobId: string): Promise<RecruiterJobView> {
+  const job = await prisma.job.findUnique({
+    where: { id: jobId },
+    select: {
+      status: true,
+      archivedAt: true,
+      stages: { orderBy: { order: "desc" }, take: 1, select: { config: true } },
+      _count: { select: { applications: { where: { status: "APPROVED" } } } },
+    },
+  });
+  if (!job) throw Errors.notFound("Vaga", true);
+  if (job.status !== "CLOSED") throw Errors.conflict("NOT_CLOSED", "Só vagas encerradas podem ser reabertas.");
+  if (job.archivedAt) throw Errors.conflict("JOB_ARCHIVED", "Desarquive a vaga antes de reabrir.");
+  if (job._count.applications >= positionsOf(job.stages[0]?.config)) {
+    throw Errors.conflict("POSITIONS_FILLED", "Todas as posições desta vaga já foram preenchidas. Crie uma vaga nova.");
+  }
+
+  // `status: "CLOSED"` no where: duas reaberturas ao mesmo tempo não brigam.
+  const { count } = await prisma.job.updateMany({
+    where: { id: jobId, status: "CLOSED", archivedAt: null },
+    data: { status: "PUBLISHED" },
+  });
+  if (count !== 1) throw Errors.conflict("JOB_CHANGED", "A vaga mudou enquanto você reabria. Atualize a página e tente de novo.");
+  keepAlive(recomputeJobMatchesForJob(jobId).catch(() => {}));
+  return toView(jobId);
+}
+
+/**
+ * Arquiva/desarquiva vaga encerrada. SQL direto para não tocar em `updatedAt`: a visão geral
+ * usa o `updatedAt` da vaga encerrada como fim do período aberto.
+ */
+export async function setJobArchived(jobId: string, archived: boolean): Promise<void> {
+  const count = archived
+    ? await prisma.$executeRaw`UPDATE "Job" SET "archivedAt" = NOW() WHERE id = ${jobId} AND status = 'CLOSED'`
+    : await prisma.$executeRaw`UPDATE "Job" SET "archivedAt" = NULL WHERE id = ${jobId}`;
+  if (count === 1) return;
+  const job = await prisma.job.findUnique({ where: { id: jobId }, select: { id: true } });
+  if (!job) throw Errors.notFound("Vaga", true);
+  throw Errors.conflict("NOT_CLOSED", "Só vagas encerradas podem ser arquivadas.");
 }
 
 export async function getRecruiterJobView(jobId: string): Promise<RecruiterJobView> {

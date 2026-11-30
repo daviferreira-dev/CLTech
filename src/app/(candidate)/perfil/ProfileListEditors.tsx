@@ -11,6 +11,9 @@ import {
   PROFILE_LIMITS as L,
 } from "@/lib/profile-details";
 import {
+  MONTH_HINT,
+  monthFromDisplay,
+  monthToDisplay,
   emptyEducation,
   emptyExperience,
   emptyLanguage,
@@ -26,6 +29,23 @@ import { Badge, Button, Field, Input, Select, Textarea } from "@/components/ui";
 export function FromResumeBadge({ show }: { show: boolean }) {
   if (!show) return null;
   return <Badge variant="match">do currículo</Badge>;
+}
+
+/**
+ * Mês como texto "MM/AAAA" (o `type="month"` vira campo de texto sem formato no Firefox e
+ * no Safari). O estado guarda "YYYY-MM" quando o texto está completo.
+ */
+function MonthInput({ value, onChange, ...props }: { value: string; onChange: (value: string) => void; id?: string }) {
+  return (
+    <Input
+      {...props}
+      inputMode="numeric"
+      placeholder="MM/AAAA"
+      maxLength={7}
+      value={monthToDisplay(value)}
+      onChange={(e) => onChange(monthFromDisplay(e.target.value))}
+    />
+  );
 }
 
 function replaceAt<T>(items: T[], index: number, patch: Partial<T>): T[] {
@@ -92,12 +112,12 @@ export function ExperienceEditor({ items, onChange }: { items: ExperienceForm[];
             <Field id={`exp-${i}-company`} label="Empresa">
               <Input value={item.company} maxLength={L.company} onChange={(e) => set({ company: e.target.value })} />
             </Field>
-            <Field id={`exp-${i}-start`} label="Início">
-              <Input type="month" value={item.startDate} onChange={(e) => set({ startDate: e.target.value })} />
+            <Field id={`exp-${i}-start`} label="Início" hint={MONTH_HINT}>
+              <MonthInput value={item.startDate} onChange={(startDate) => set({ startDate })} />
             </Field>
             {!item.isCurrent && (
-              <Field id={`exp-${i}-end`} label="Fim">
-                <Input type="month" value={item.endDate} min={item.startDate || undefined} onChange={(e) => set({ endDate: e.target.value })} />
+              <Field id={`exp-${i}-end`} label="Fim" hint={MONTH_HINT}>
+                <MonthInput value={item.endDate} onChange={(endDate) => set({ endDate })} />
               </Field>
             )}
             <label className="flex items-center gap-2 text-body text-fg sm:col-span-2">
@@ -150,11 +170,11 @@ export function EducationEditor({ items, onChange }: { items: EducationForm[]; o
               </Select>
             </Field>
             <div className="grid grid-cols-2 gap-4">
-              <Field id={`edu-${i}-start`} label="Início">
-                <Input type="month" value={item.startDate} onChange={(e) => set({ startDate: e.target.value })} />
+              <Field id={`edu-${i}-start`} label="Início" hint={MONTH_HINT}>
+                <MonthInput value={item.startDate} onChange={(startDate) => set({ startDate })} />
               </Field>
-              <Field id={`edu-${i}-end`} label={item.inProgress ? "Previsão" : "Conclusão"}>
-                <Input type="month" value={item.endDate} onChange={(e) => set({ endDate: e.target.value })} />
+              <Field id={`edu-${i}-end`} label={item.inProgress ? "Previsão" : "Conclusão"} hint={MONTH_HINT}>
+                <MonthInput value={item.endDate} onChange={(endDate) => set({ endDate })} />
               </Field>
             </div>
             <label className="flex items-center gap-2 text-body text-fg sm:col-span-2">

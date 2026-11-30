@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireRole } from "@/server/auth/session";
-import { uploadResume } from "@/server/candidates/resume";
+import { removeCurrentResume, uploadResume } from "@/server/candidates/resume";
 import { toErrorResponse, Errors } from "@/lib/errors";
 
 export async function POST(req: NextRequest) {
@@ -17,6 +17,16 @@ export async function POST(req: NextRequest) {
     const result = await uploadResume(user.id, { name: file.name, type: file.type, buffer });
 
     return NextResponse.json(result, { status: 201 });
+  } catch (err) {
+    return toErrorResponse(err);
+  }
+}
+
+/** Remove o currículo vigente do perfil (regra em removeCurrentResume). */
+export async function DELETE() {
+  try {
+    const user = await requireRole(["CANDIDATE"]);
+    return NextResponse.json(await removeCurrentResume(user.id));
   } catch (err) {
     return toErrorResponse(err);
   }

@@ -223,3 +223,18 @@ export function toPayload(form: ProfileFormState) {
     links: form.links.filter((l) => !isBlank(l.label, l.url)).map((l) => ({ label: l.label.trim(), url: l.url.trim() })),
   };
 }
+
+/** Formato que a tela mostra e pede nos campos de mês (relato do testador). */
+export const MONTH_HINT = "Ex.: 03/2024";
+
+/** "2024-03" → "03/2024"; qualquer outro texto volta como está (digitação em andamento). */
+export function monthToDisplay(value: string): string {
+  const m = /^(\d{4})-(\d{2})$/.exec(value);
+  return m ? `${m[2]}/${m[1]}` : value;
+}
+
+/** "03/2024" ou "3/2024" → "2024-03"; texto incompleto fica como está e o servidor acusa. */
+export function monthFromDisplay(text: string): string {
+  const m = /^(0?[1-9]|1[0-2])\/(\d{4})$/.exec(text.trim());
+  return m ? `${m[2]}-${m[1]!.padStart(2, "0")}` : text;
+}
