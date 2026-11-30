@@ -1,0 +1,35 @@
+{
+ "total": {
+  "lines": {
+   "total": 18346,
+   "covered": 5123,
+   "skipped": 0,
+   "pct": 27.92
+  },
+  "statements": {
+   "total": 18346,
+   "covered": 5123,
+   "skipped": 0,
+   "pct": 27.92
+  },
+  "functions": {
+   "total": 498,
+   "covered": 334,
+   "skipped": 0,
+   "pct": 67.06
+  },
+  "branches": {
+   "total": 1901,
+   "covered": 1454,
+   "skipped": 0,
+   "pct": 76.48
+  },
+  "branchesTrue": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ },
+ "observacao": "gerado por pnpm test --coverage (v8); arquivos por arquivo omitidos"
+}

@@ -1,0 +1,311 @@
+$ vitest run --coverage --coverage.reporter=json-summary --coverage.reporter=text-summary --coverage.reportsDirectory=docs/entregas/evidencias-sprint3/coverage
+
+ RUN  v2.1.9 C:/Users/PC Gamer/CLTech/.claude/worktrees/docs-s3-relatorio-testes-ce7c9f
+      Coverage enabled with v8
+
+[code-test] Sandbox indisponível ao executar testes: fake fora do ar
+
+[code-test] Falha persistente do sandbox na submissão 4b3a5518-fb53-48b2-8243-de328d212cc6: fake fora do ar
+
+[code-test] Falha persistente do sandbox na submissão 216f257b-72d1-4b78-896a-147600d80d00: fake fora do ar
+
+[code-test] Falha persistente do sandbox na submissão 1588b3da-4831-475f-aba0-adc47d970fcd: fake fora do ar
+
+[code-test] Falha persistente do sandbox na submissão d8f6b892-cee6-4c1b-abf9-433dc0775054: fake fora do ar
+
+[code-test] Sandbox não corrige python: SANDBOX_URL ausente ou linguagem fora do sandbox.
+
+ ✓ |integration| tests/integration/code-test.test.ts (22 tests) 34745ms
+   ✓ configuração da etapa CODE_TEST (US1) > recusa publicar com etapa de código sem desafio (INCOMPLETE_JOB) 1212ms
+   ✓ configuração da etapa CODE_TEST (US1) > recusa linguagem fora das aceitas pelo desafio 1167ms
+   ✓ configuração da etapa CODE_TEST (US1) > desafio em uso não aceita mudar casos de teste (US4.2) 1137ms
+   ✓ acesso ao desafio (US2.1–2.3, FR-203, FR-206) > só abre na etapa CODE_TEST da própria candidatura 1461ms
+   ✓ acesso ao desafio (US2.1–2.3, FR-203, FR-206) > o início da prova é gravado no servidor e não reinicia ao reabrir 1674ms
+   ✓ acesso ao desafio (US2.1–2.3, FR-203, FR-206) > autosave cifra o código em repouso e o recupera (FR-202) 1312ms
+   ✓ casos ocultos nunca saem do servidor (SC-203, FR-201) > nenhuma resposta do fluxo contém o conteúdo dos casos ocultos 1324ms
+   ✓ casos ocultos nunca saem do servidor (SC-203, FR-201) > o relatório do recrutador mostra todos os casos, inclusive ocultos, com a saída obtida 1467ms
+   ✓ execuções de teste (US2.5–2.7, FR-207) > executa só os casos visíveis e conta a execução 1198ms
+   ✓ execuções de teste (US2.5–2.7, FR-207) > recusa além do teto, mas a submissão final continua disponível 1323ms
+   ✓ execuções de teste (US2.5–2.7, FR-207) > nunca duas execuções simultâneas do mesmo candidato 2390ms
+   ✓ execuções de teste (US2.5–2.7, FR-207) > falha do sandbox não consome execução do candidato 1883ms
+   ✓ submissão única (SC-202, FR-204) > a segunda submissão é recusada, inclusive direto no banco 1908ms
+   ✓ tempo esgotado (SC-204, RF05-A1) > submete o último rascunho salvo como TIME_EXPIRED 1677ms
+   ✓ correção automática (US3, SC-201, SC-205) > gera Evaluation CODE_TEST contando os ocultos e não move a candidatura (FR-209) 1667ms
+   ✓ correção automática (US3, SC-201, SC-205) > falha do sandbox reprocessa uma vez e só uma vez 1664ms
+   ✓ correção automática (US3, SC-201, SC-205) > ERROR volta para a fila quando o sandbox volta, depois do intervalo 1898ms
+   ✓ correção automática (US3, SC-201, SC-205) > ERROR não volta para a fila se o sandbox não roda a linguagem 1632ms
+   ✓ correção automática (US3, SC-201, SC-205) > RUNNING esquecida (processo morreu no meio) volta para a fila 1142ms
+   ✓ correção automática (US3, SC-201, SC-205) > submeter sem sandbox capaz de corrigir é recusado e mantém o rascunho 1946ms
+   ✓ correção automática (US3, SC-201, SC-205) > erro de compilação do candidato vira nota, sem consumir retentativa 1876ms
+   ✓ correção automática (US3, SC-201, SC-205) > corrigir de novo a mesma submissão não cria segunda avaliação 1786ms
+ ✓ |integration| tests/integration/velocidade-indicadores.test.ts (9 tests) 14836ms
+   ✓ getTimeToOffer (FR-1001) > média por vaga: primeira entrada na Proposta Final, ou aprovação sem essa etapa 1875ms
+   ✓ getTimeToOffer (FR-1001) > vaga encerrada continua na conta 1461ms
+   ✓ getTimeToOffer (FR-1001) > respeita o período da visão geral pela data de publicação (US1.5) 1445ms
+   ✓ listStalledCandidates (FR-1002) > só em andamento, em vaga publicada, há mais de N dias na etapa; mais antigo primeiro 1407ms
+   ✓ listStalledCandidates (FR-1002) > STALLED_CANDIDATE_DAYS muda o limite 1505ms
+   ✓ listStalledCandidates (FR-1002) > teste de código: espera do candidato dentro do prazo, do RH depois do envio ou do prazo (D4) 1516ms
+   ✓ listStalledCandidates (FR-1002) > recorta por vaga 2012ms
+   ✓ getDashboard (FR-1004) > devolve o tempo até a proposta e os parados, respeitando o recorte por vaga 1588ms
+   ✓ getDashboard (FR-1004) > o período recorta só o card da meta; vagas e parados continuam inteiros (US1.5) 2025ms
+ ✓ |integration| tests/integration/avaliacao-rh.test.ts (10 tests) 16116ms
+   ✓ motivo da reprovação > a rota exige motivo ao reprovar e no lote 1472ms
+   ✓ motivo da reprovação > grava motivo e retorno cifrado; o retorno vai no e-mail padrão num bloco próprio 1419ms
+   ✓ motivo da reprovação > modelo com {{motivo}} e {{retorno}} preenche as variáveis sem repetir o bloco 1503ms
+   ✓ motivo da reprovação > encerrar a vaga grava JOB_CLOSED; preencher as vagas grava POSITION_FILLED 1790ms
+   ✓ decisão em lote > reprova os em andamento, ignora os já finalizados e manda um e-mail por candidato 1667ms
+   ✓ decisão em lote > recusa avançar em lote quando a próxima etapa é entrevista 1572ms
+   ✓ decisão em lote > candidatura de outra vaga entra como falha, sem mexer nela 1504ms
+   ✓ ficha de entrevista > uma ficha por avaliador na etapa, com médias por critério e comentário cifrado 1463ms
+   ✓ ficha de entrevista > recusa critério faltando, a mais ou fora de 1 a 5 1744ms
+   ✓ ficha de entrevista > fora de entrevista ou depois de decidida, a ficha não muda 1980ms
+[matching:computeMissingMatches] Error
+
+ ✓ |integration| tests/integration/matching-recompute.test.ts (12 tests) 23592ms
+   ✓ recomputeJobMatchesForCandidate (FR-034, gatilho 1-2) > cria JobMatch com score e justificativa para toda vaga publicada 1960ms
+   ✓ recomputeJobMatchesForCandidate (FR-034, gatilho 1-2) > não cria JobMatch quando o candidato não tem currículo vigente nem GitHub 4318ms
+   ✓ recomputeJobMatchesForCandidate (FR-034, gatilho 1-2) > recalcula (não duplica) quando chamado de novo após o currículo mudar 1662ms
+   ✓ recomputeJobMatchesForJob (FR-034, gatilho 3) > cria JobMatch para todo candidato com currículo vigente 1733ms
+   ✓ GET /api/jobs não recalcula no caminho de leitura (D3 da Sprint 1) > leitura repetida da listagem não cria nem altera JobMatch 1966ms
+   ✓ compatibilidade que falta é calculada na leitura (sem recalcular o que existe) > lista: calcula a vaga sem linha, grava, e não mexe na que já tinha 1822ms
+   ✓ compatibilidade que falta é calculada na leitura (sem recalcular o que existe) > detalhe: calcula na hora e devolve o que casou e o que falta 1938ms
+   ✓ compatibilidade que falta é calculada na leitura (sem recalcular o que existe) > sem sinal nenhum (currículo sem texto): pede o currículo em vez de ficar calculando 1561ms
+   ✓ cálculo na leitura: concorrência, RN003, isolamento e falha de gravação > duas listagens simultâneas gravam uma linha só e não lançam 1493ms
+   ✓ cálculo na leitura: concorrência, RN003, isolamento e falha de gravação > detalhe mostra o score já emitido, mesmo que o motor hoje desse outro (RN003) 1788ms
+   ✓ cálculo na leitura: concorrência, RN003, isolamento e falha de gravação > um candidato não grava nem vê a compatibilidade de outro 1650ms
+   ✓ cálculo na leitura: concorrência, RN003, isolamento e falha de gravação > falha ao gravar o cache não derruba a listagem: devolve o calculado 1698ms
+ ✓ |integration| tests/integration/jobs-overview.test.ts (4 tests) 6663ms
+   ✓ getJobsOverview (visão macro das vagas) > agrega mini-funil, gargalo, conversão, teste de código e posições de uma vaga 1899ms
+   ✓ getJobsOverview (visão macro das vagas) > filtra por status, recrutador responsável e busca por título 1703ms
+   ✓ getJobsOverview (visão macro das vagas) > filtra vagas pelo período de publicação 1549ms
+   ✓ getJobsOverview (visão macro das vagas) > vaga em rascunho não tem dias aberta; sem Proposta final não tem total de posições 1510ms
+ ✓ |integration| tests/integration/stage-email-template.test.ts (8 tests) 17527ms
+   ✓ e-mail de etapa (qualquer tipo, não só entrevista) > texto próprio: salva, infere CUSTOM sem emailMode explícito, e limpa com campos vazios 2072ms
+   ✓ e-mail de etapa (qualquer tipo, não só entrevista) > modo TEMPLATE exige um modelo que exista na biblioteca 1693ms
+   ✓ e-mail de etapa (qualquer tipo, não só entrevista) > modo CUSTOM exige assunto e corpo preenchidos 5796ms
+   ✓ e-mail de etapa (qualquer tipo, não só entrevista) > modo OFF desliga, sem exigir mais nada 1486ms
+   ✓ e-mail de etapa (qualquer tipo, não só entrevista) > acompanha a etapa quando o rascunho regrava o pipeline 1517ms
+   ✓ e-mail de etapa (qualquer tipo, não só entrevista) > é o e-mail enviado ao avançar para a etapa, com as variáveis do RH 1787ms
+   ✓ e-mail de etapa (qualquer tipo, não só entrevista) > modo OFF não envia nada ao avançar para a etapa 1749ms
+   ✓ excluir modelo em uso (P1) > vagas e etapas que usavam o modelo voltam ao padrão, e a lista de uso mostra a vaga 1424ms
+ ✓ |integration| tests/integration/lgpd-encryption.test.ts (8 tests) 13213ms
+   ✓ cifra em repouso (CT-RNF05 passo 2) > Candidate.phone fica cifrado no banco 1663ms
+   ✓ cifra em repouso (CT-RNF05 passo 2) > arquivo do currículo sai cifrado para o bucket, e a chave não leva o nome do arquivo (L3) 2728ms
+   ✓ cifra em repouso (CT-RNF05 passo 2) > CodeDraft.sourceCode e CodeSubmission.sourceCode ficam cifrados 1946ms
+   ✓ cifra em repouso (CT-RNF05 passo 2) > chave do bucket é só o id do candidato e um UUID 1482ms
+   ✓ minimização no vínculo OAuth (L1) > descarta tokens e metadados do provedor 1362ms
+   ✓ minimização no vínculo OAuth (L1) > linkAccount do adapter grava a linha sem token 1514ms
+   ✓ transporte e logs (US3) > cabeçalhos de segurança incluem HSTS de pelo menos um ano (CT-RNF05 passo 1) 1272ms
+   ✓ transporte e logs (US3) > erro inesperado vira 500 sem levar a mensagem para o log (L2) 1246ms
+ ✓ |integration| tests/integration/recruiter-digest.test.ts (7 tests) 10233ms
+   ✓ sendRecruiterDigests (US3) > um único e-mail por recrutador, agrupado por vaga, com link para cada relatório 1633ms
+   ✓ sendRecruiterDigests (US3) > recrutador sem nada parado não recebe e-mail 1567ms
+   ✓ sendRecruiterDigests (US3) > com SMTP desligado a varredura termina sem erro 1649ms
+   ✓ sendRecruiterDigests (US3) > STALLED_CANDIDATE_DAYS muda o limite do resumo 1330ms
+   ✓ rota /api/internal/recruiter-digest (FR-1005) > sem Authorization: Bearer $CRON_SECRET devolve 401 e nada é enviado 1306ms
+   ✓ rota /api/internal/recruiter-digest (FR-1005) > sem CRON_SECRET configurado a rota fica desligada 1370ms
+   ✓ rota /api/internal/recruiter-digest (FR-1005) > com o segredo, GET (cron da Vercel) e POST enviam o resumo 1377ms
+ ✓ |integration| tests/integration/password-reset.test.ts (13 tests) 16389ms
+   ✓ requestPasswordReset > guarda só o SHA-256 do token, com validade de 1 hora 1336ms
+   ✓ requestPasswordReset > e-mail inexistente responde igual e não manda nada 1056ms
+   ✓ requestPasswordReset > pedido novo invalida o anterior 1349ms
+   ✓ requestPasswordReset > limita os pedidos por e-mail, exista a conta ou não 1236ms
+   ✓ resetPassword > troca a senha uma vez só e avisa por e-mail 1221ms
+   ✓ resetPassword > recusa token expirado 1263ms
+   ✓ resetPassword > aplica a regra de senha do cadastro e exige as duas iguais 1320ms
+   ✓ resetPassword > limita as tentativas por IP 1118ms
+   ✓ resetPassword > define a primeira senha de conta criada só pelo GitHub 1237ms
+   ✓ changePassword > exige a senha atual e troca 1482ms
+   ✓ changePassword > conta sem senha é mandada para o esqueci minha senha 1045ms
+   ✓ sessões antigas caem depois da troca > login anterior à troca vira 401; login posterior passa 1533ms
+   ✓ sessões antigas caem depois da troca > token sem authAt (de antes deste recurso) cai se a senha já mudou 1192ms
+ ✓ |integration| tests/integration/external-accounts.test.ts (8 tests) 10679ms
+   ✓ conectar contas externas exige OAuth > sem autorizar o provedor, GitHub e LinkedIn são recusados 1409ms
+   ✓ conectar contas externas exige OAuth > GitHub: usuário vem da conta autorizada, não do link digitado 1339ms
+   ✓ conectar contas externas exige OAuth > LinkedIn: após autorizar, guarda o link validado como verificado 1312ms
+   ✓ conectar contas externas exige OAuth > LinkedIn: link inválido é recusado mesmo autorizado 1292ms
+   ✓ conectar contas externas exige OAuth > primeiro login com GitHub já conecta o portfólio; LinkedIn fica desconectado 1262ms
+   ✓ conectar contas externas exige OAuth > login com LinkedIn pede o link do perfil uma vez só 1427ms
+   ✓ conectar contas externas exige OAuth > login com GitHub depois de desconectar não reconecta 1298ms
+   ✓ conectar contas externas exige OAuth > desconectar o GitHub apaga o snapshot; retry não reativa vínculo desconectado 1339ms
+[email:APPLICATION_RECEIVED] Error
+
+ ✓ |integration| tests/integration/email-notifications.test.ts (5 tests) 7609ms
+   ✓ candidatura recebida > applyToJob avisa o candidato por e-mail 1267ms
+   ✓ reprovado/aprovado usam o e-mail configurado na vaga > REJECT usa o texto próprio configurado em rejectedEmail* 1306ms
+   ✓ reprovado/aprovado usam o e-mail configurado na vaga > aprovar a última etapa usa o modelo da biblioteca configurado em approvedEmail* 1775ms
+   ✓ encerrar vaga avisa em lote quem ainda estava em andamento > closeJob reprova e envia um e-mail de vaga encerrada por candidato 1646ms
+   ✓ falha de envio não quebra a decisão > recordDecision continua mesmo com o mailer rejeitando 1613ms
+ ✓ |integration| tests/integration/lgpd-rights.test.ts (5 tests) 8204ms
+   ✓ exportação dos dados do titular (US4) > entrega perfil decifrado, candidaturas e o código escrito 1321ms
+   ✓ exportação dos dados do titular (US4) > não leva hash de senha, casos ocultos, notas nem texto cifrado 1584ms
+   ✓ exclusão de conta (US5) > recusa sem a confirmação exata e não apaga nada 1488ms
+   ✓ exclusão de conta (US5) > apaga tudo o que pende do usuário e os objetos do bucket (SC-303) 1773ms
+   ✓ exclusão de conta (US5) > falha no bucket não impede a exclusão do banco 2037ms
+ ✓ |unit| tests/unit/check-migrations.test.ts (48 tests) 27ms
+ ✓ |unit| tests/unit/velocidade-indicadores.test.ts (20 tests) 37ms
+ ✓ |unit| tests/unit/security-hardening.test.ts (11 tests) 24ms
+ ✓ |integration| tests/integration/job-lock.test.ts (7 tests) 9519ms
+   ✓ updateDraftJob em vaga PUBLISHED (FR-041) > recusa alterar technologies 1684ms
+   ✓ updateDraftJob em vaga PUBLISHED (FR-041) > recusa alterar minimumRequirements 1366ms
+   ✓ updateDraftJob em vaga PUBLISHED (FR-041) > permite alterar title/description/location 1387ms
+   ✓ setStages em vaga PUBLISHED (FR-041) > recusa substituir as etapas 1220ms
+   ✓ setStages concorrente (FR-039, FR-042) > duas substituições simultâneas deixam o pipeline íntegro, nunca parcial 1466ms
+   ✓ vaga CLOSED > closeJob encerra a publicada e recusa rascunho e repetição 1155ms
+   ✓ vaga CLOSED > trava tecnologias, pipeline e publicação 1240ms
+ ✓ |integration| tests/integration/evaluation-on-apply.test.ts (4 tests) 5622ms
+   ✓ applyToJob gera Evaluation (Princípio III) > cria Evaluation(RESUME_MATCH) com sinal de currículo 1457ms
+   ✓ applyToJob gera Evaluation (Princípio III) > cria Evaluation(RESUME_MATCH) com score 0 quando não há nenhum sinal — nunca omite a avaliação 1380ms
+   ✓ applyToJob gera Evaluation (Princípio III) > cria também Evaluation(GITHUB_ANALYSIS) quando o pipeline tem essa etapa e há GitHub sincronizado 1495ms
+   ✓ applyToJob gera Evaluation (Princípio III) > não cria Evaluation(GITHUB_ANALYSIS) quando o pipeline não tem essa etapa, mesmo com GitHub conectado 1287ms
+ ✓ |integration| tests/integration/security-hardening.test.ts (5 tests) 6979ms
+   ✓ A2: limite de tentativas no login > bloqueia o e-mail depois de 5 falhas, mesmo com a senha certa, e sem revelar se ele existe 1587ms
+   ✓ A2: limite de tentativas no login > acerto zera o contador do e-mail; IP com muitas falhas fica bloqueado 1418ms
+   ✓ A2: limite de tentativas no login > cadastro: a 6ª tentativa no mesmo e-mail é recusada; janela vencida recomeça 1378ms
+   ✓ M2: requirePageRole relê o papel no banco > recrutador rebaixado com JWT antigo cai fora de /recrutamento; excluído vai para o login 1248ms
+   ✓ M4: scripts/reencrypt.ts > re-cifra o telefone com a chave nova e é idempotente 1345ms
+ ✓ |integration| tests/integration/oauth-login.test.ts (1 test) 1267ms
+   ✓ primeiro login social e vínculo de contas (FR-003) > GitHub novo com image e name nulo cria User + Candidate; LinkedIn com o mesmo e-mail liga ao mesmo usuário 1265ms
+ ✓ |integration| tests/integration/job-close-on-approval.test.ts (2 tests) 3367ms
+   ✓ aprovação final encerra a vaga > fecha a vaga e reprova os demais candidatos em andamento 1884ms
+   ✓ aprovação final encerra a vaga > não aprova um segundo candidato numa vaga já encerrada 1481ms
+ ✓ |unit| tests/unit/resume-parse.test.ts (13 tests) 13ms
+09:56:36 [vite] warning: invalid import "../../src/app/api/${route}/route". A file extension must be included in the static part of the import. For example: import(`./foo/${bar}.js`).
+  Plugin: vite:dynamic-import-vars
+  File: C:/Users/PC Gamer/CLTech/.claude/worktrees/docs-s3-relatorio-testes-ce7c9f/tests/integration/lgpd-access.test.ts
+ ✓ |integration| tests/integration/lgpd-access.test.ts (33 tests) 44457ms
+   ✓ matriz de acesso — api/recruiter (RN004) > encontra as rotas em disco 1097ms
+   ✓ matriz de acesso — api/recruiter (RN004) > recruiter/candidates: visitante 401, candidato 403 1492ms
+   ✓ matriz de acesso — api/recruiter (RN004) > recruiter/challenges: visitante 401, candidato 403 1381ms
+   ✓ matriz de acesso — api/recruiter (RN004) > recruiter/dashboard: visitante 401, candidato 403 1143ms
+   ✓ matriz de acesso — api/recruiter (RN004) > recruiter/email-templates: visitante 401, candidato 403 1353ms
+   ✓ matriz de acesso — api/recruiter (RN004) > recruiter/jobs: visitante 401, candidato 403 1812ms
+   ✓ matriz de acesso — api/recruiter (RN004) > recruiter/applications/[id]: visitante 401, candidato 403 1330ms
+   ✓ matriz de acesso — api/recruiter (RN004) > recruiter/challenges/[id]: visitante 401, candidato 403 1340ms
+   ✓ matriz de acesso — api/recruiter (RN004) > recruiter/email-templates/[id]: visitante 401, candidato 403 1322ms
+   ✓ matriz de acesso — api/recruiter (RN004) > recruiter/jobs/overview: visitante 401, candidato 403 1408ms
+   ✓ matriz de acesso — api/recruiter (RN004) > recruiter/jobs/[id]: visitante 401, candidato 403 1418ms
+   ✓ matriz de acesso — api/recruiter (RN004) > recruiter/applications/[id]/decision: visitante 401, candidato 403 1187ms
+   ✓ matriz de acesso — api/recruiter (RN004) > recruiter/applications/[id]/interview-evaluation: visitante 401, candidato 403 1296ms
+   ✓ matriz de acesso — api/recruiter (RN004) > recruiter/jobs/[id]/applications: visitante 401, candidato 403 1235ms
+   ✓ matriz de acesso — api/recruiter (RN004) > recruiter/jobs/[id]/close: visitante 401, candidato 403 1389ms
+   ✓ matriz de acesso — api/recruiter (RN004) > recruiter/jobs/[id]/publish: visitante 401, candidato 403 1160ms
+   ✓ matriz de acesso — api/recruiter (RN004) > recruiter/jobs/[id]/stages: visitante 401, candidato 403 3052ms
+   ✓ matriz de acesso — api/recruiter (RN004) > recruiter/jobs/[id]/applications/bulk-decision: visitante 401, candidato 403 1191ms
+   ✓ matriz de acesso — api/me (dados do titular) > me/account: visitante 401, recrutador 403 1325ms
+   ✓ matriz de acesso — api/me (dados do titular) > me/applications: visitante 401, recrutador 403 1232ms
+   ✓ matriz de acesso — api/me (dados do titular) > me/code-tests: visitante 401, recrutador 403 1333ms
+   ✓ matriz de acesso — api/me (dados do titular) > me/data-export: visitante 401, recrutador 403 1262ms
+   ✓ matriz de acesso — api/me (dados do titular) > me/external-accounts: visitante 401, recrutador 403 1152ms
+   ✓ matriz de acesso — api/me (dados do titular) > me/password: visitante 401, recrutador 403 1387ms
+   ✓ matriz de acesso — api/me (dados do titular) > me/profile: visitante 401, recrutador 403 1338ms
+   ✓ matriz de acesso — api/me (dados do titular) > me/resume: visitante 401, recrutador 403 1369ms
+   ✓ matriz de acesso — api/me (dados do titular) > me/external-accounts/[provider]: visitante 401, recrutador 403 1333ms
+   ✓ matriz de acesso — api/me (dados do titular) > me/applications/[id]/code-test: visitante 401, recrutador 403 1264ms
+   ✓ matriz de acesso — api/me (dados do titular) > me/external-accounts/[provider]/sync: visitante 401, recrutador 403 1271ms
+   ✓ matriz de acesso — api/me (dados do titular) > me/applications/[id]/code-test/draft: visitante 401, recrutador 403 1143ms
+   ✓ matriz de acesso — api/me (dados do titular) > me/applications/[id]/code-test/run: visitante 401, recrutador 403 1239ms
+   ✓ matriz de acesso — api/me (dados do titular) > me/applications/[id]/code-test/submit: visitante 401, recrutador 403 1096ms
+   ✓ rota interna de expiração > recusa chamada sem CRON_SECRET 1104ms
+ ✓ |integration| tests/integration/application-race.test.ts (3 tests) 3965ms
+   ✓ applyToJob — candidatura simultânea (FR-022, SC-003) > duas chamadas em paralelo resultam em uma única Application 1425ms
+   ✓ applyToJob — candidatura simultânea (FR-022, SC-003) > recusa candidatura sem currículo vigente (FR-024) 1250ms
+   ✓ applyToJob — candidatura simultânea (FR-022, SC-003) > recusa candidatura em vaga não publicada 1289ms
+ ✓ |unit| tests/unit/email-template.test.ts (9 tests) 27ms
+ ✓ |integration| tests/integration/profile-details.test.ts (6 tests) 7608ms
+   ✓ perfil profissional (spec 007) > grava e devolve todos os blocos na ordem enviada 1352ms
+   ✓ perfil profissional (spec 007) > lista enviada substitui a anterior; lista omitida não muda 1391ms
+   ✓ perfil profissional (spec 007) > um candidato não toca as listas de outro 1194ms
+   ✓ perfil profissional (spec 007) > rejeita fim antes do início, link sem https e nível ausente 1249ms
+   ✓ perfil profissional (spec 007) > tecnologias do perfil entram no sinal de currículo do match (FR-708) 1201ms
+   ✓ perfil profissional (spec 007) > exportação LGPD inclui o perfil profissional (FR-709) 1219ms
+ ✓ |integration| tests/integration/evaluation-decision-immutable.test.ts (3 tests) 3876ms
+   ✓ recordDecision nunca altera score (Princípio II, FR-050) > schema de validação descarta qualquer campo de score enviado 1085ms
+   ✓ recordDecision nunca altera score (Princípio II, FR-050) > avançar/reprovar não muda o score da Evaluation já gravada 1437ms
+   ✓ recordDecision nunca altera score (Princípio II, FR-050) > UPDATE direto em Evaluation continua bloqueado pela trigger (reforço com dado real desta sprint) 1352ms
+ ✓ |integration| tests/integration/resume-access.test.ts (5 tests) 8750ms
+   ✓ getResumeFile (Princípio I, FR-017) > permite que o próprio candidato baixe seu currículo, decifrado 1379ms
+   ✓ getResumeFile (Princípio I, FR-017) > recusa outro candidato (403) — não pode ler currículo alheio 2165ms
+   ✓ getResumeFile (Princípio I, FR-017) > permite RECRUITER e ADMIN, mesmo sem ser o dono 1961ms
+   ✓ getResumeFile (Princípio I, FR-017) > 404 para currículo inexistente 1667ms
+   ✓ getResumeFile sem arquivo no storage > devolve 404 em vez de propagar o ENOENT 1575ms
+ ✓ |integration| tests/integration/job-publish.test.ts (6 tests) 7074ms
+   ✓ publishJob (RN002) > recusa publicar sem tecnologias 1075ms
+   ✓ publishJob (RN002) > recusa publicar sem requisitos mínimos 1270ms
+   ✓ publishJob (RN002) > recusa publicar sem nenhuma etapa 1265ms
+   ✓ publishJob (RN002) > recusa publicar com as três faltando ao mesmo tempo 1215ms
+   ✓ publishJob (RN002) > publica quando tecnologias, requisitos e etapa existem 1127ms
+   ✓ publishJob (RN002) > recusa publicar de novo uma vaga já publicada (409) 1121ms
+ ✓ |unit| tests/unit/job-posting.test.ts (8 tests) 9ms
+ ✓ |integration| tests/integration/evaluation-immutable.test.ts (2 tests) 2689ms
+   ✓ Evaluation (Princípio II, FR-028) > UPDATE direto via SQL é bloqueado pela trigger 1552ms
+   ✓ Evaluation (Princípio II, FR-028) > reprocessamento cria nova versão em vez de alterar a existente 1136ms
+ ✓ |integration| tests/integration/session-orphan.test.ts (6 tests) 8135ms
+   ✓ requireSession com sessão órfã > devolve 401 quando o usuário do token não existe mais 1256ms
+   ✓ requireSession com sessão órfã > devolve 401 quando o token não traz id 1010ms
+   ✓ requireSession com sessão órfã > devolve 401 quando não há sessão nenhuma 1556ms
+   ✓ requireSession com sessão órfã > passa normalmente quando o usuário existe 1529ms
+   ✓ requireRole lê o papel do banco, não do token (FR-008) > recusa quando o token diz RECRUITER mas o banco diz CANDIDATE 1730ms
+   ✓ requireRole lê o papel do banco, não do token (FR-008) > aceita quando o papel do banco está entre os permitidos 1053ms
+ ✓ |integration| tests/integration/oauth-avatar.test.ts (6 tests) 7262ms
+   ✓ foto de perfil do login social > aceita só https dos hosts do GitHub e do LinkedIn 1084ms
+   ✓ foto de perfil do login social > GitHub no primeiro login: o adapter cria sem foto e o jwt grava a do provedor 1377ms
+   ✓ foto de perfil do login social > conta existente (e-mail e senha) sem foto ganha a do provedor ao vincular 1109ms
+   ✓ foto de perfil do login social > conta com foto não é sobrescrita por outro provedor nem por URL inválida 1087ms
+   ✓ foto de perfil do login social > foto do LinkedIn (URL que expira) é renovada a cada login com LinkedIn 1418ms
+   ✓ foto de perfil do login social > LGPD: a foto sai no exportar meus dados e some com a exclusão do User 1185ms
+ ✓ |unit| tests/unit/profile-form.test.ts (7 tests) 9ms
+ ✓ |integration| tests/integration/auth.test.ts (7 tests) 8185ms
+   ✓ registerCandidate (FR-001, FR-004, FR-007) > cria conta com papel CANDIDATE e senha em hash irreversível 1254ms
+   ✓ registerCandidate (FR-001, FR-004, FR-007) > cria o Candidate 1:1 junto com o User 1150ms
+   ✓ registerCandidate (FR-001, FR-004, FR-007) > normaliza o e-mail para minúsculas 1107ms
+   ✓ registerCandidate (FR-001, FR-004, FR-007) > recusa e-mail duplicado com mensagem genérica, sem revelar a existência da conta 1170ms
+   ✓ primeiro login por OAuth (FR-003) > cria o Candidate 1:1 junto com o User criado pelo adapter 1083ms
+   ✓ destinationForRole (FR-006) > leva CANDIDATE para /vagas 1240ms
+   ✓ destinationForRole (FR-006) > leva RECRUITER e ADMIN para /recrutamento 1178ms
+ ✓ |integration| tests/integration/matching-score.test.ts (7 tests) 9041ms
+   ✓ computeScore (R12) > é determinístico — mesma entrada produz sempre o mesmo resultado 1167ms
+   ✓ computeScore (R12) > combina currículo (60%) e GitHub (40%) quando ambos existem 1394ms
+   ✓ computeScore (R12) > usa só o currículo (peso 1.0) quando não há GitHub 1306ms
+   ✓ computeScore (R12) > usa só o GitHub (peso 1.0) quando não há texto de currículo 1047ms
+   ✓ computeScore (R12) > retorna null quando nenhum sinal existe — não é score zero (FR-036) 1299ms
+   ✓ computeScore (R12) > não quebra com lista de tecnologias vazia 1434ms
+   ✓ computeScore (R12) > faz correspondência por palavra inteira, não substring (case-insensitive) 1393ms
+ ✓ |integration| tests/integration/resume-upload.test.ts (3 tests) 7618ms
+   ✓ uploadResume (FR-014, FR-015) > aceita um PDF válido e marca como currículo vigente 5114ms
+   ✓ uploadResume (FR-014, FR-015) > recusa arquivo acima de 5 MB (413) e preserva o currículo anterior 1143ms
+   ✓ uploadResume (FR-014, FR-015) > recusa formato não suportado (415) mesmo com extensão/MIME declarados como PDF 1360ms
+ ✓ |unit| tests/unit/external-profiles.test.ts (30 tests) 9ms
+ ✓ |integration| tests/integration/email-resolve.test.ts (6 tests) 6959ms
+   ✓ resolveEmail > sem override (momento global), usa o modelo padrão da biblioteca 1153ms
+   ✓ resolveEmail > DEFAULT (ou sem override) usa o padrão — mesmo depois de editado pelo RH 1244ms
+   ✓ resolveEmail > TEMPLATE usa o modelo escolhido da biblioteca 1278ms
+   ✓ resolveEmail > TEMPLATE com id que não existe mais cai para o padrão 1086ms
+   ✓ resolveEmail > CUSTOM usa o texto próprio 1066ms
+   ✓ resolveEmail > OFF não resolve nada 1131ms
+ ✓ |unit| tests/unit/interview-criteria.test.ts (5 tests) 6ms
+ ✓ |unit| tests/unit/mailer-retry.test.ts (4 tests) 205ms
+
+ ✓ |unit| tests/unit/mensagens-de-erro.test.ts (5 tests) 17ms
+ ✓ |unit| tests/unit/recruiter-digest-email.test.ts (2 tests) 5ms
+ ✓ |unit| tests/unit/email-moments.test.ts (3 tests) 6ms
+ ✓ |unit| tests/unit/local-storage.test.ts (3 tests) 23ms
+ ✓ |unit| tests/unit/migration-url.test.ts (4 tests) 4ms
+ ✓ |unit| tests/unit/markdown.test.ts (2 tests) 4ms
+ ✓ |unit| tests/unit/errors.test.ts (2 tests) 9ms
+ ✓ |unit| tests/unit/local-sandbox.test.ts (1 test) 110ms
+ ✓ |unit| tests/unit/labels.test.ts (2 tests) 5ms
+
+ Test Files  49 passed (49)
+      Tests  402 passed (402)
+   Start at  09:52:48
+   Duration  371.02s (transform 1.68s, setup 2.49s, collect 12.55s, tests 332.73s, environment 12ms, prepare 8.64s)
+
+ % Coverage report from v8
+
+=============================== Coverage summary ===============================
+Statements   : 27.92% ( 5123/18346 )
+Branches     : 76.48% ( 1454/1901 )
+Functions    : 67.06% ( 334/498 )
+Lines        : 27.92% ( 5123/18346 )
+================================================================================
