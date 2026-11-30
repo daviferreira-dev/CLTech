@@ -4,7 +4,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { logSafeError } from "@/lib/errors";
 import { decrypt } from "@/server/crypto";
-import { canGrade, getSandbox, SandboxUnavailableError } from "@/server/sandbox";
+import { canGrade, getSandbox, HTTP_TIMEOUT_MS, SandboxUnavailableError } from "@/server/sandbox";
 import type { CaseOutcome } from "@/lib/codeTest";
 import { parseTestCases, type StoredTestCase } from "./challenges";
 import { keepAlive } from "@/server/background";
@@ -23,6 +23,21 @@ const STALE_RUNNING_MS = 15 * 60_000;
  * sandbox volta, a próxima consulta (candidato ou recrutador) reenfileira a submissão.
  */
 export const ERROR_RETRY_MS = 5 * 60_000;
+
+/**
+ * Orçamento de uma rodada de correção. Fica abaixo do maxDuration (300s) das rotas que disparam
+ * a correção, com folga: se a Vercel matar a função no meio, a submissão fica RUNNING até a
+ * retomada de STALE_RUNNING_MS; estourando o orçamento antes, ela volta direto para a fila.
+ */
+export const GRADING_BUDGET_MS = 240_000;
+
+/** O caso seguinte não cabe no prazo: tratado como falha de infraestrutura (nada é cobrado). */
+export class SandboxBudgetExceededError extends SandboxUnavailableError {
+  constructor() {
+    super("Prazo da execução esgotado antes de rodar todos os casos.");
+    this.name = "SandboxBudgetExceededError";
+  }
+}
 
 export interface CaseResult {
   index: number;
@@ -44,16 +59,22 @@ export function sameOutput(actual: string, expected: string): boolean {
   return normalize(actual) === normalize(expected);
 }
 
-/** Executa casos no sandbox. Falha de infraestrutura propaga como SandboxUnavailableError. */
+/**
+ * Executa casos no sandbox, em série. Falha de infraestrutura propaga como SandboxUnavailableError.
+ * `deadline` (epoch ms): não começa um caso cujo pior tempo (HTTP_TIMEOUT_MS) passaria dele, para
+ * a função terminar antes do maxDuration e quem chama conseguir devolver o crédito / reenfileirar.
+ */
 export async function runCases(
   cases: Array<{ case: StoredTestCase; index: number }>,
   language: string,
   sourceCode: string,
   timeLimitSeconds: number,
+  deadline: number,
 ): Promise<CaseResult[]> {
   const sandbox = getSandbox();
   const results: CaseResult[] = [];
   for (const { case: testCase, index } of cases) {
+    if (Date.now() + HTTP_TIMEOUT_MS > deadline) throw new SandboxBudgetExceededError();
     const run = await sandbox.run({ language, sourceCode, stdin: testCase.input, timeLimitSeconds });
     const outcome: CaseOutcome =
       run.outcome === "OK" ? (sameOutput(run.stdout, testCase.expectedOutput) ? "PASSED" : "FAILED") : run.outcome;
@@ -66,7 +87,8 @@ export async function runCases(
  * Corrige uma submissão. Idempotente: só quem consegue mover QUEUED → RUNNING corrige, então
  * dois disparos simultâneos não geram duas avaliações.
  */
-export async function gradeSubmission(submissionId: string): Promise<void> {
+export async function gradeSubmission(submissionId: string, budgetMs = GRADING_BUDGET_MS): Promise<void> {
+  const deadline = Date.now() + budgetMs;
   const claimed = await prisma.codeSubmission.updateMany({
     where: { id: submissionId, executionStatus: "QUEUED" },
     data: { executionStatus: "RUNNING", gradingStartedAt: new Date() },
@@ -83,10 +105,16 @@ export async function gradeSubmission(submissionId: string): Promise<void> {
   let retryCount = submission.retryCount;
   for (;;) {
     try {
-      const results = await runCases(cases, submission.language, sourceCode, submission.challenge.timeLimitSeconds);
+      const results = await runCases(cases, submission.language, sourceCode, submission.challenge.timeLimitSeconds, deadline);
       await recordEvaluation(submission.id, submission.applicationId, submission.language, results);
       return;
     } catch (err) {
+      if (err instanceof SandboxBudgetExceededError) {
+        // Sem tempo nesta função: volta para a fila; a próxima consulta reenfileira (resumeIfStale).
+        await prisma.codeSubmission.updateMany({ where: { id: submission.id, executionStatus: "RUNNING" }, data: { executionStatus: "QUEUED" } });
+        console.error(`[code-test] Correção da submissão ${submission.id} não coube no prazo; volta para a fila.`);
+        return;
+      }
       if (!(err instanceof SandboxUnavailableError)) throw err;
       // Erro do código do candidato nunca chega aqui: vira resultado de caso, não falha técnica.
       if (retryCount >= MAX_GRADING_RETRIES) {

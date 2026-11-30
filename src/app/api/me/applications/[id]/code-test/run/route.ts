@@ -4,6 +4,10 @@ import { runVisibleTests } from "@/server/code-test/session";
 import { saveDraftSchema } from "@/lib/validation/challenges";
 import { toErrorResponse, Errors } from "@/lib/errors";
 
+// Executa os casos visíveis no sandbox. Fica abaixo de RUN_LOCK_MS (code-test/session.ts):
+// enquanto a função pode estar viva, a trava "uma execução por vez" vale.
+export const maxDuration = 120;
+
 // Executa contra os casos visíveis (US2.5–2.7).
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

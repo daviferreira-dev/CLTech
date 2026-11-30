@@ -10,7 +10,8 @@
 // - Lattes: sem OAuth — link validado, marcado como não verificado.
 
 import { prisma } from "@/lib/prisma";
-import { Errors } from "@/lib/errors";
+import { LIMITS, enforce } from "@/server/auth/rate-limit";
+import { Errors, logSafeError } from "@/lib/errors";
 import { collectGithubProfile, resolveGithubLogin } from "@/server/integrations/github";
 import { recomputeJobMatchesForCandidate } from "@/server/matching/recompute";
 import type { ConnectExternalAccountInput } from "@/lib/validation/profile";
@@ -59,7 +60,9 @@ export async function connectExternalAccount(
 
   let profile: ParsedExternalProfile | null;
   if (input.provider === "GITHUB") {
-    // O usuário vem só da conta autorizada; `url` enviada é ignorada.
+    // O usuário vem só da conta autorizada; `url` enviada é ignorada. Chama a API do GitHub, por
+    // isso conta no mesmo limite da sincronização (o primeiro login OAuth vem por recordOAuthIdentity).
+    await enforce([LIMITS.externalSync(userId)], "Você pediu muitas sincronizações em pouco tempo.");
     const login = await resolveGithubLogin(oauthAccount!.providerAccountId);
     profile = login ? parseGithubProfile(login) : null;
     if (!profile) throw Errors.businessRule("GITHUB_UNRESOLVED", "Não foi possível identificar seu usuário do GitHub. Tente de novo em instantes.");
@@ -137,12 +140,13 @@ export async function disconnectExternalAccount(userId: string, provider: Provid
   // Dado coletado de vínculo desfeito não pode seguir alimentando o match (LGPD, finalidade).
   if (provider === "GITHUB") {
     const { count } = await prisma.githubProfile.deleteMany({ where: { candidateId } });
-    if (count > 0) keepAlive(recomputeJobMatchesForCandidate(candidateId).catch(() => {}));
+    if (count > 0) keepAlive(recomputeJobMatchesForCandidate(candidateId).catch((err) => logSafeError("matching:recompute", err)));
   }
 }
 
 /** FR-013: nova tentativa de coleta para vínculo UNAVAILABLE. */
 export async function retrySync(userId: string, provider: Provider): Promise<{ status: "PENDING" | "CONNECTED" | "UNAVAILABLE" }> {
+  await enforce([LIMITS.externalSync(userId)], "Você pediu muitas sincronizações em pouco tempo.");
   const candidateId = await getCandidateIdForUser(userId);
   const account = await prisma.externalAccount.findUnique({
     where: { candidateId_provider: { candidateId, provider } },
