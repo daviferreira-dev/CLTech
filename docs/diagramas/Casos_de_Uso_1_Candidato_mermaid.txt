@@ -1,0 +1,48 @@
+%% CLTech - Casos de Uso (1/2): Candidato. Revisado em 20/11/2026. Equivale a Casos_de_Uso_1_Candidato.puml
+flowchart LR
+    Candidato(["Ator: Candidato"])
+    IA(["Ator: Sistema (IA)"])
+
+    subgraph CLTech
+        direction TB
+        Cad([Realizar Cadastro])
+        Login([Realizar Login])
+        OAuth([Realizar Login via OAuth<br/>GitHub ou LinkedIn])
+        Perfil([Gerenciar Perfil])
+        CV([Anexar Currículo])
+        Contas([Conectar Contas Externas])
+        Buscar([Buscar Vagas])
+        Filtrar([Filtrar Vagas])
+        Detalhe([Visualizar Detalhe da Vaga])
+        Cand([Candidatar-se à Vaga])
+        Pipe([Iniciar Pipeline])
+        Acomp([Acompanhar Candidaturas])
+        Teste([Realizar Teste de Código])
+        Testar([Executar Testes Visíveis])
+        Sub([Submeter Solução])
+        Senha([Recuperar e Alterar Senha])
+        Export([Exportar Meus Dados - LGPD])
+        Excluir([Excluir Conta - LGPD])
+        Email([Receber E-mails do Processo])
+        Triar([Ler e Triar Currículos])
+        Match([Calcular Percentual de Match])
+        Corrigir([Corrigir Teste e Gerar Relatório])
+    end
+
+    Candidato --- Cad & Login & Perfil & Buscar & Filtrar & Detalhe & Cand & Acomp & Teste & Senha & Export & Excluir & Email
+    IA --- Triar & Match & Corrigir & Email
+
+    OAuth -.->|extend| Login
+    OAuth -.->|extend| Cad
+    CV -.->|extend| Perfil
+    Contas -.->|extend| Perfil
+    Filtrar -.->|extend| Buscar
+    Testar -.->|extend| Teste
+    Buscar -.->|include| Match
+    Cand -.->|include| Login
+    Cand -.->|include| CV
+    Cand -.->|include| Pipe
+    Cand -.->|include| Triar
+    Cand -.->|include| Email
+    Teste -.->|include| Sub
+    Sub -.->|include| Corrigir

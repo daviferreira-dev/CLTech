@@ -7,7 +7,12 @@ sequenceDiagram
     participant S as Sistema CLTech
     participant BD as Banco de Dados
     participant SB as Sandbox
+    actor RH as Recrutador
+    participant EM as E-mail (SMTP)
 
+    RH->>S: Avança a candidatura para a etapa Teste de Código
+    S->>BD: Registra a mudança de etapa no histórico
+    S-)EM: Envia ao candidato o e-mail com o link e o prazo do teste
     C->>E: Acessa o teste técnico da vaga
     E->>S: Solicita o desafio
     S->>BD: Confere se a candidatura está na etapa Teste de Código
@@ -74,9 +79,12 @@ sequenceDiagram
         opt Falhou de novo
             S->>BD: Marca a submissão como erro de correção
             S->>S: Registra a falha no log monitorado pela equipe técnica
+            Note over S,BD: Depois de 5 min, na próxima consulta com o sandbox no ar, a submissão volta para a fila
         end
     end
     E->>S: Consulta o status periodicamente
     S-->>E: Status da correção
     E-->>C: Exibe "Correção concluída" ou "Correção pendente", sem a nota
+    RH->>S: Abre o relatório da candidatura
+    S-->>RH: Score e resultado de cada caso, inclusive os ocultos
     Note over S: Avançar ou reprovar na etapa é decisão do recrutador (RF08)
