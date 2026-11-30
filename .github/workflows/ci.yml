@@ -93,6 +93,18 @@ jobs:
         run: node scripts/check-migrations.ts "origin/$BASE_REF"
 
       - run: pnpm exec prisma migrate deploy
+
+      # Toda tabela de public com RLS, venha de onde vier (a guarda acima só lê CREATE TABLE
+      # das migrations novas). Sem política: só fecha a Data API do Supabase.
+      - name: RLS ligado em todas as tabelas
+        run: |
+          off=$(docker exec ${{ job.services.postgres.id }} psql -U cltech -d cltech_test -tAc \
+            "select string_agg(c.relname, ', ' order by c.relname) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity")
+          if [ -n "$off" ]; then
+            echo "::error::Tabelas sem RLS: $off. Acrescente ALTER TABLE \"<tabela>\" ENABLE ROW LEVEL SECURITY; numa migration."
+            exit 1
+          fi
+
       - run: pnpm test
       - name: Build
         run: pnpm build

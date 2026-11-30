@@ -211,9 +211,10 @@ Depois:
 - **Apague essa consulta do histórico do SQL Editor** (ela tem a senha).
 - Se o Supabase recusar o `bypassrls`, pare e avise: aí só sobra a opção B (ver o fim desta seção).
 
-Por que assim: o `pg_dump` desliga o RLS na sessão. Todas as tabelas têm RLS ligado e nenhuma
-política, então um papel sem `BYPASSRLS` não lê linha nenhuma, e o `pg_dump` falha (não gera dump
-vazio). O que protege é a permissão: o papel só tem `SELECT` no schema `public`, nada de escrita,
+Por que assim: o `pg_dump` desliga o RLS na sessão. RLS ligado por migration em todas as tabelas
+(`prisma/migrations/20261123000000_rls_todas_as_tabelas`); tabelas novas são checadas pelo CI
+(`scripts/check-migrations.ts`). Nenhuma tem política, então um papel sem `BYPASSRLS` não lê
+linha nenhuma, e o `pg_dump` falha (não gera dump vazio). O que protege é a permissão: o papel só tem `SELECT` no schema `public`, nada de escrita,
 e não sabe a senha do dono. O `default_transaction_read_only` é só um cinto a mais; a própria
 sessão consegue desligá-lo.
 
