@@ -1,6 +1,6 @@
 # Limitações conhecidas e propostas de evolução — CLTech
 
-**Data**: 20/11/2026 · **Base**: `main` após o PR #30
+**Data**: 20/11/2026, atualizado em 30/11/2026 · **Base**: `main` após o PR #40
 
 O que o sistema entregue **não** faz bem hoje, por que ficou assim e o que seria feito numa
 próxima versão. Cada item cita onde a limitação está no código ou na documentação. Números de
@@ -121,7 +121,7 @@ outro executor.
 
 **Situação**: as telas usam componentes com rótulos e estados ARIA (`src/components/ui/*`), foco
 visível e toda a suíte E2E roda em 360 px e 1280 px. Não houve auditoria com leitor de tela
-(NVDA, VoiceOver) nem Lighthouse registrado (CT-RNF04 não executado). O editor do teste de código
+(NVDA, VoiceOver) nem Lighthouse registrado (CT-RNF04 não executado; não há `@axe-core/playwright` no projeto). O PR #33 corrigiu campo sem rótulo e alvos de toque de 24 px. O editor do teste de código
 é o ponto mais arriscado para quem navega só por teclado ou leitor.
 
 **Evolução**: rodar `@axe-core/playwright` nos E2E existentes (falha o CI em violação WCAG A),
@@ -135,6 +135,9 @@ fluxo cadastro → candidatura → teste de código.
 | Sessão JWT não é revogada individualmente (D10) | Lista de usuários bloqueados lida no callback `jwt` |
 | Disponibilidade não é medida em porcentagem; o smoke roda a cada 6 h (`smoke-producao.yml`) | Monitor de uptime externo no horário comercial (CT-RNF02) |
 | A meta de −50% é comparada a uma referência de mercado (45 dias), não ao tempo real da 3aq, e o estudo de esforço da equipe não tem medições (`docs/entregas/linha-de-base.md`) | Fazer o estudo de esforço (FR-1008) e, com a 3aq, trocar a referência pelo histórico da empresa em `HIRING_BASELINE_DAYS` |
-| Candidato não pode desistir nem pedir revisão humana | Spec 011 |
-| Dados ficam guardados sem prazo | Spec 012 |
+| Candidato não pode desistir nem pedir revisão humana (o status `WITHDRAWN` existe, sem ação que leve a ele) | Spec 011 |
+| Dados ficam guardados sem prazo; linhas vencidas de `PasswordResetToken` e `RateLimit` também se acumulam | Spec 012 |
+| O export LGPD (`exportMyData`) não inclui fichas de entrevista nem notas automáticas | Spec 009, FR-909 |
+| Preview da Vercel e produção compartilham o banco; arquivar vaga e migrations novas só aparecem após o merge | Seção 5 |
 | "Convidar para nova vaga" não envia convite | Envio pelo mesmo mailer, com modelo na biblioteca |
+| Vaga arquivada some do painel e da visão geral, sem relatório próprio | Aba "Arquivadas" com os mesmos indicadores |
