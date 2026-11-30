@@ -61,6 +61,7 @@ Cassiano e Vinícius fizeram em paralelo uma revisão chamada "1.2" (29/11), mas
 | RFs, RNFs, casos de teste e apêndices | Pontuação padronizada: "[RF 01]:", "A1.", "CT001:", "Apêndice A:" | 1.2 |
 | 3.1 Cronograma | "03/Ago - 09/Ago" → "03/Ago a 09/Ago" | 1.2 |
 | Apêndice A | Link do repositório no GitHub | 1.2 (o título estava sem conteúdo) |
+| 5.4 DER | Entra a figura, que faltava desde a v2.0: as 6 páginas de `docs/diagramas/01_DER_PNG/` (visão geral e uma página por assunto) | — |
 | Registro de mudanças | Parágrafo da versão 2.1 | — |
 | Sumário | Regerado no Word | — |
 
