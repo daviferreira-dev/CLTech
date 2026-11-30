@@ -92,6 +92,7 @@ compatibilidade é calculado por regras próprias, sem IA generativa externa: é
 - Análise detalhada do candidato: perfil, currículo, portfólio do GitHub e resultado do teste
 - **Ficha de entrevista padronizada** (mesmos critérios para todos os entrevistadores) e **motivo de
   reprovação** com retorno ao candidato
+- Encerrar, **reabrir** e **arquivar** vagas (a arquivada sai das listas e do painel)
 - Busca e histórico de candidatos entre todas as vagas
 - Catálogo de desafios de código (só o administrador cadastra)
 
@@ -102,7 +103,7 @@ compatibilidade é calculado por regras próprias, sem IA generativa externa: é
 | Aplicação | Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS |
 | Autenticação | Auth.js (next-auth v5), Argon2id para senhas |
 | Validação | Zod |
-| Dados | Prisma 6 + PostgreSQL 16 (Supabase em produção) |
+| Dados | Prisma 6 + PostgreSQL 16 (Supabase em produção; 16 migrations, RLS ligado em todas as tabelas) |
 | Arquivos | Storage S3-compatível privado (Supabase Storage em produção; pasta `.storage/` em dev) |
 | Execução de código | Judge0 isolado (público em produção; modo local sem isolamento só em dev) |
 | E-mail | Nodemailer via SMTP |
@@ -124,16 +125,19 @@ flowchart LR
 `src/app/api/` é uma casca HTTP fina; a regra fica em `src/server/`, testável sem subir servidor. Toda rota
 responde erro no formato único `{ "error": { "code", "message" } }`. As rotas estão em [docs/api.md](docs/api.md).
 
-**Diagramas** (casos de uso, classes, DER, sequência e atividade) em [`docs/diagramas/`](docs/diagramas/),
-com o guia em [`docs/diagramas/LEIA-ME.md`](docs/diagramas/LEIA-ME.md):
+**Diagramas** (16 conjuntos: DER, classes, casos de uso, sequência, atividade, estados e arquitetura) em
+[`docs/diagramas/`](docs/diagramas/), um PNG por página dentro de cada pasta, com o guia em
+[`docs/diagramas/LEIA-ME.md`](docs/diagramas/LEIA-ME.md):
 
-| Diagrama | Arquivo |
+| Diagrama | Pasta |
 |---|---|
-| Casos de uso | [Candidato](docs/diagramas/Casos_de_Uso_1_Candidato.png) · [Recrutamento](docs/diagramas/Casos_de_Uso_2_Recrutamento.png) |
-| Classes | [Diagrama_Classes.png](docs/diagramas/Diagrama_Classes.png) |
-| Entidade-relacionamento | [Diagrama_DER.png](docs/diagramas/Diagrama_DER.png) |
-| Sequência | [Criar vaga](docs/diagramas/Sequencia_1_Criar_Vaga.png) · [Candidatura e triagem](docs/diagramas/Sequencia_2_Candidatura_Triagem.png) · [Autenticação](docs/diagramas/Sequencia_3_Autenticacao.png) · [Teste de código](docs/diagramas/Sequencia_4_Teste_Codigo.png) |
-| Atividade | [Candidatura](docs/diagramas/Atividade_1_Candidatura.png) · [Correção](docs/diagramas/Atividade_2_Correcao.png) |
+| Entidade-relacionamento | [01_DER_PNG](docs/diagramas/01_DER_PNG/) |
+| Classes | [02_Classes_PNG](docs/diagramas/02_Classes_PNG/) |
+| Casos de uso | [Candidato](docs/diagramas/03_Casos_de_Uso_1_Candidato_PNG/) · [Recrutamento](docs/diagramas/04_Casos_de_Uso_2_Recrutamento_PNG/) |
+| Sequência | [Criar vaga](docs/diagramas/05_Sequencia_1_Criar_Vaga_PNG/) · [Perfil, currículo e GitHub](docs/diagramas/06_Sequencia_2a_Perfil_Curriculo_GitHub_PNG/) · [Candidatura e triagem](docs/diagramas/07_Sequencia_2b_Candidatura_Triagem_PNG/) · [Autenticação](docs/diagramas/08_Sequencia_3_Autenticacao_PNG/) · [Teste de código](docs/diagramas/09_Sequencia_4_Teste_Codigo_PNG/) · [Decisão do recrutador](docs/diagramas/12_Sequencia_5_Decisao_Recrutador_PNG/) · [Senha](docs/diagramas/13_Sequencia_6_Senha_PNG/) · [LGPD](docs/diagramas/14_Sequencia_7_LGPD_PNG/) |
+| Atividade | [Candidatura](docs/diagramas/10_Atividade_1_Candidatura_PNG/) · [Correção](docs/diagramas/11_Atividade_2_Correcao_PNG/) |
+| Estados | [15_Estados_PNG](docs/diagramas/15_Estados_PNG/) |
+| Arquitetura | [16_Arquitetura_PNG](docs/diagramas/16_Arquitetura_PNG/) |
 
 As decisões técnicas, com as alternativas descartadas, estão em
 [`specs/001-portal-candidatura/research.md`](specs/001-portal-candidatura/research.md).
@@ -221,7 +225,8 @@ CLTech/
 ├── prisma/            Schema, migrações, seed e scripts SQL avulsos
 ├── src/
 │   ├── app/           Telas (App Router) e rotas de API
-│   ├── server/        Regra de negócio, sem HTTP
+│   ├── server/        Regra de negócio, sem HTTP (applications, auth, candidates, code-test,
+│   │                  email, jobs, matching, sandbox, storage...)
 │   ├── components/    UI reutilizável
 │   └── lib/           Utilitários (erros, validação, labels)
 ├── tests/
@@ -230,11 +235,14 @@ CLTech/
 │   └── e2e/           Playwright
 ├── scripts/           dev-setup, migração de produção e checagens de ambiente
 ├── docker/            Init do Postgres local
-├── services/          Só documentação da arquitetura planejada (D11); nada roda como serviço Python.
-│                      A triagem roda em src/server/matching; a correção de código, em src/server/code-test (Judge0 público)
-├── specs/             Especificações por funcionalidade (Spec Kit)
+├── services/          ai/: só documentação do serviço Python planejado (D11), nada roda dele.
+│                      sandbox/: guia e script para instalar o Judge0 numa VM.
+│                      A triagem roda em src/server/matching; a correção, em src/server/code-test
+├── specs/             Especificações por funcionalidade (Spec Kit); 011 e 012 são propostas ainda
+│                      não implementadas
 ├── docs/              Manual, API, deploy, diagramas e entregas acadêmicas
-└── DESIGN.md          Identidade visual: cores, tipografia, componentes
+├── DESIGN.md          Identidade visual: cores, tipografia, componentes
+└── .github/           CI, smoke de produção, backup semanal, modelos de issue e PR
 ```
 
 ## Documentação

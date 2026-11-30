@@ -7,7 +7,7 @@ banco depois de aplicar as 13 migrations num Postgres 16 limpo, não copiados do
 
 Banco: PostgreSQL 16 (Supabase em produção, contêiner `cltech-postgres` local). Acesso por Prisma 6.
 Os `id` são `text` com UUID gerado pelo Prisma no aplicativo (o banco não tem `DEFAULT` de UUID).
-O diagrama do modelo está em `docs/diagramas/Diagrama_DER.png`.
+O diagrama do modelo está em `docs/diagramas/01_DER_PNG/`.
 
 ## 1. Resumo
 

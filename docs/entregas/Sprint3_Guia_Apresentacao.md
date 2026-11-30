@@ -111,7 +111,7 @@ Nunca corte o slide 7 (a nota não decide) nem o 11 (limitações).
 - **Mostrar**: redesenhar em caixas o diagrama da seção "Arquitetura" do `README.md`: navegador →
   site (Next.js, React) → regras do sistema → banco PostgreSQL (Supabase) e arquivos de currículo
   cifrados; e, ao lado, Judge0 (roda o código), e-mail (SMTP) e API do GitHub. Hospedagem: Vercel.
-  Opcional para quem perguntar: `docs/diagramas/Diagrama_Classes.png` e `Diagrama_DER.png`
+  Opcional para quem perguntar: `docs/diagramas/02_Classes_PNG/` e `docs/diagramas/01_DER_PNG/`
   (25 tabelas **[Banco]**).
 - **Fala**: "É um site em React e Node.js, hospedado na nuvem. Os dados ficam num banco PostgreSQL. Dois
   serviços de fora ajudam: o Judge0, que roda o código do candidato num ambiente isolado, e o servidor

@@ -7,7 +7,7 @@ acrescenta as rotas criadas depois e foi **conferido rota a rota contra `src/app
 e os schemas zod de [`src/lib/validation/`](../src/lib/validation/). Onde um contrato antigo
 diverge deste arquivo, vale este.
 
-São **42 arquivos `route.ts`** (a rota do Auth.js conta como um), com 54 combinações método + caminho.
+São **44 arquivos `route.ts`** (a rota do Auth.js conta como um), com 57 combinações método + caminho.
 
 ## Convenções
 
@@ -65,6 +65,9 @@ Códigos de regra de negócio (409 e 422) usados pelas rotas:
 | 409 | `ALREADY_PUBLISHED` | `POST …/publish` | vaga não está em rascunho |
 | 409 | `JOB_CLOSED` | `POST …/publish`, `POST …/close`, decisões | vaga já encerrada |
 | 409 | `NOT_PUBLISHED` | `POST …/close` | só vagas publicadas podem ser encerradas |
+| 409 | `NOT_CLOSED` | `POST …/reopen`, `POST …/archive` | só vagas encerradas |
+| 409 | `JOB_ARCHIVED` | `POST …/reopen` | desarquive a vaga antes de reabrir |
+| 409 | `POSITIONS_FILLED` | `POST …/reopen` | todas as posições já foram preenchidas |
 | 409 | `APPLICATION_CLOSED` | `POST …/decision`, `…/bulk-decision` | candidatura já decidida |
 | 409 | `STAGE_CLOSED` | `PUT …/interview-evaluation` | candidatura já saiu da etapa da ficha |
 | 409 | `NOT_INTERVIEW_STAGE` | `PUT …/interview-evaluation` | a ficha só existe em etapas de entrevista |
@@ -259,7 +262,8 @@ e os arquivos de currículo no storage. **204**. **422 `CONFIRMATION_REQUIRED`**
 Todas `RECRUITER`/`ADMIN`.
 
 ### `GET /api/recruiter/jobs`
-**200**: `{ items: [{ id, title, status, candidateCount, createdAt }] }` — rascunhos, publicadas e encerradas.
+**Query** opcional: `arquivadas=1` lista só as vagas arquivadas (sem ela, as arquivadas ficam de fora).
+**200**: `{ items: [{ id, title, status, candidateCount, createdAt, archived }] }` — rascunhos, publicadas e encerradas.
 
 ### `POST /api/recruiter/jobs`
 **Body** (`createJobSchema`, todos obrigatórios): `{ title, description, company, location, workMode,
@@ -307,6 +311,17 @@ Edita só o e-mail de **uma** etapa, mesmo com a vaga publicada (é só texto).
 ### `POST /api/recruiter/jobs/{id}/close`
 Encerra a vaga publicada. Sem corpo. **200**: `{ id, status: "CLOSED" }`.
 **409 `NOT_PUBLISHED`** · **409 `JOB_CLOSED`**.
+
+### `POST /api/recruiter/jobs/{id}/reopen`
+Reabre uma vaga encerrada (`CLOSED → PUBLISHED`) e recalcula a compatibilidade em segundo plano. Não mexe nas
+candidaturas: quem já foi reprovado no encerramento continua reprovado. Sem corpo. **200**: `{ id, status }`.
+**409 `NOT_CLOSED`** · **409 `JOB_ARCHIVED`** (desarquive antes) · **409 `POSITIONS_FILLED`** (todas as posições já
+preenchidas; crie uma vaga nova) · **409 `JOB_CHANGED`** (a vaga mudou durante a reabertura).
+
+### `POST /api/recruiter/jobs/{id}/archive` · `DELETE /api/recruiter/jobs/{id}/archive`
+`POST` arquiva uma vaga **encerrada** (some da lista padrão, do painel e da visão geral); `DELETE` desarquiva.
+Sem corpo. **200**: `{ id, archived: true|false }`. **404** vaga inexistente · **409 `NOT_CLOSED`** (só encerradas
+podem ser arquivadas).
 
 ### `GET /api/recruiter/jobs/overview`
 Visão geral das vagas para a gestão. **Query** (todas opcionais): `status` (`DRAFT`|`PUBLISHED`|`CLOSED`; outro
@@ -561,7 +576,7 @@ SMTP configurado, a rota responde normalmente e nada é enviado. Mesma autentica
 | `GET /api/me/data-export` · `DELETE /api/me/account` | `CANDIDATE` |
 | `GET …/applications/{id}/code-test` · `PUT …/draft` · `POST …/run` · `POST …/submit` | `CANDIDATE` |
 | `GET\|POST /api/recruiter/jobs` · `GET /api/recruiter/jobs/overview` | recrutador/admin |
-| `GET\|PATCH /api/recruiter/jobs/{id}` · `PUT\|PATCH …/stages` · `POST …/publish` · `POST …/close` | recrutador/admin |
+| `GET\|PATCH /api/recruiter/jobs/{id}` · `PUT\|PATCH …/stages` · `POST …/publish` · `POST …/close` · `POST …/reopen` · `POST\|DELETE …/archive` | recrutador/admin |
 | `GET …/jobs/{id}/applications` · `POST …/applications/bulk-decision` | recrutador/admin |
 | `GET /api/recruiter/applications/{id}` · `POST …/decision` · `GET\|PUT …/interview-evaluation` | recrutador/admin |
 | `GET /api/recruiter/dashboard` · `GET /api/recruiter/candidates` | recrutador/admin |
