@@ -66,7 +66,6 @@ export const jobEmailSchema = z.object({
   ),
   approvedEmailBody: optionalText(EMAIL_BODY_MAX, "O texto do e-mail de aprovação"),
 });
-export type JobEmailInput = z.infer<typeof jobEmailSchema>;
 
 export const updateJobSchema = createJobSchema.partial().merge(jobEmailSchema.partial());
 export type UpdateJobInput = z.infer<typeof updateJobSchema>;

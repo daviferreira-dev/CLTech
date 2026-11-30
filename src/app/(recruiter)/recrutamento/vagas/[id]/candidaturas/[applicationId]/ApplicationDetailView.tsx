@@ -392,7 +392,7 @@ export function ApplicationDetailView({
             <CardBody>
               {data.resume ? (
                 // US5.4: download autenticado em outra aba, sem tirar o recrutador do relatório.
-                <a href={`/api/resumes/${data.resume.id}/download`} target="_blank" rel="noopener noreferrer" className={`${textLinkClasses} break-all text-body`}>
+                <a href={`/api/resumes/${data.resume.id}/download`} target="_blank" rel="noopener noreferrer" className={`${textLinkClasses} inline-flex min-h-6 items-center break-all text-body`}>
                   {data.resume.originalFilename}
                 </a>
               ) : (

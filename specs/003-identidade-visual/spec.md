@@ -129,7 +129,7 @@ Novos arquivos em `src/components/ui/`, todos server-safe salvo quando marcados 
 `Card` (+ `CardHeader`, `CardBody`), `Input`, `Select`, `Textarea`, `Field` (label + erro +
 hint, associando `htmlFor`/`aria-describedby`), `Chip` (tecnologia, removível ou não),
 `Badge` (`match` / `success` / `warning` / `neutral`), `Avatar`, `EmptyState`,
-`ErrorState` (com ação de tentar de novo), `Skeleton`, `Pagination`, `Tabs`,
+`ErrorState` (com ação de tentar de novo), `Skeleton`, `Pagination`, `Tabs` (removido por falta de uso na Sprint 3),
 `FileDropzone`, `Breadcrumb`, `ConfirmDialog`.
 
 Em `src/components/layout/`: `AppHeader` (logo, navegação principal, busca de vagas que
