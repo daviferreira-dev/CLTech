@@ -54,9 +54,10 @@ e o levantamento de funcionalidades de 07/11.
 
 As questões de LGPD são leitura técnica da equipe, não parecer jurídico.
 
-## Próxima rodada (depois destas três no `main`)
+## Situação em 30/11/2026
 
-- **Davi**: prazo de guarda dos dados (LGPD) e e-mail com nova tentativa quando o envio falha.
-- **Cassiano**: banco de talentos vivo, com histórico de candidaturas anteriores, convite
-  para vaga nova e busca com o Gemini.
-- **Guilherme**: detecção de cola no teste de código.
+| Spec | Situação no `main` |
+|---|---|
+| 009 (Davi) | Entregue no PR #19, **exceto FR-909** (fichas e notas automáticas no export LGPD, ainda não incluídas) |
+| 010 (Cassiano) | Entregue no PR #31, **exceto o estudo de esforço** (FR-1008, sem medições) |
+| 011 (Guilherme) | **Não iniciada**: sem `Notification`, `ReviewRequest` nem ação de desistir; a D6 espera o orientador |

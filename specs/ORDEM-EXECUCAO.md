@@ -199,3 +199,19 @@ Faltava dono para a frente "LGPD" do cronograma (Semana 16 do ERS, `CT-RNF05`, D
 - Emendar o `.docx` do ERS com o texto do D1.
 - Ainda abertos da Sprint 3: VM do Judge0 e cron de expiração. A Semana 17 (matriz de
   rastreabilidade e manual de execução) está em `docs/rastreabilidade.md` e `docs/manual-execucao.md`.
+
+---
+
+## 7. Atualização de 30/11/2026 (conferida no código, `main` após o PR #40)
+
+| Pendência listada acima | Situação hoje |
+|---|---|
+| Trilha A da 005: VM Oracle com Judge0 | **Trocada** pelo Judge0 público (`SANDBOX_URL=https://ce.judge0.com`, D2). A VM própria segue como evolução (`services/sandbox/README.md`) |
+| Cron de `POST /api/internal/code-tests/expire` | **Feito**: `vercel.json` agenda às 06:00 UTC, com `CRON_SECRET` |
+| RN005 (e-mail), adiada em 20/10 | **Feita** por SMTP com Nodemailer (D6), com nova tentativa (PR #23), modelos por etapa (PR #12) e resumo diário (PR #31) |
+| 006: `prisma/scripts/006-limpa-tokens-oauth.sql` | O script está no repositório; não dá para saber pelo código se foi rodado no banco de produção. Conferir |
+| 006: emendar o ERS com o texto do D1 | Feita na ERS v2.0 (`Sprint3_ERS_mudancas.md`) |
+| Sino de notificações (H) | Continua fora; só volta com a spec 011 |
+| "Desafios Técnicos" no `AppHeader` | Entrou com a 005: rotas `/desafios` (candidato) e `/recrutamento/desafios` (catálogo) |
+
+O backlog consolidado está em [`docs/entregas/Sprint3_Backlog_Final.md`](../docs/entregas/Sprint3_Backlog_Final.md).
