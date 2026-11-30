@@ -14,7 +14,7 @@ docs/
 ├── api.md                     documentação final da API
 ├── rastreabilidade.md         requisito → spec → código → teste
 ├── revisao-design.md          rodadas de revisão de design e UX
-├── diagramas/                 casos de uso, classes, DER, sequência, atividade
+├── diagramas/                 DER, classes, casos de uso, sequência, atividade, estados, arquitetura
 ├── entregas/                  documentos entregues por sprint
 ├── prototipo/                 reservada para o protótipo das interfaces
 └── superpowers/plans/         planos de implementação gerados no desenvolvimento
@@ -34,7 +34,7 @@ docs/
 | Documento | Para quê |
 |---|---|
 | [rastreabilidade.md](rastreabilidade.md) | Liga cada requisito do ERS à spec, ao código e ao teste que o verifica |
-| [diagramas/](diagramas/) | Casos de uso, classes, DER, sequência e atividade, em imagem e em fonte editável. Guia em [`diagramas/LEIA-ME.md`](diagramas/LEIA-ME.md) |
+| [diagramas/](diagramas/) | 16 conjuntos de diagramas, um PNG por página em cada pasta. Guia em [`diagramas/LEIA-ME.md`](diagramas/LEIA-ME.md) |
 | [revisao-design.md](revisao-design.md) | Decisões de design e UX, rodada a rodada |
 | [`../DESIGN.md`](../DESIGN.md) | Fonte da identidade visual: cores, tipografia e componentes |
 | [`../specs/`](../specs/) | Uma pasta por funcionalidade, com `spec.md`, `plan.md`, `data-model.md` e contratos |
@@ -50,7 +50,7 @@ Arquivos em [`entregas/`](entregas/), por sprint.
 |---|---|
 | Documento da demanda | [`PROPOSTA_INICIAL_DEMANDA.pdf`](entregas/PROPOSTA_INICIAL_DEMANDA.pdf) |
 | ERS — Especificação de Requisitos de Software (v1.0 e v1.1) | [`CLTech - ERS v1.1.docx`](entregas/_versoes/CLTech%20-%20ERS%20v1.1.docx) · [`CLTech - ERS v1.1.pdf`](entregas/CLTech%20-%20ERS%20v1.1.pdf) · [`_versoes/`](entregas/_versoes/) |
-| Diagramas (casos de uso, classes, DER, sequência, atividade) | [`diagramas/`](diagramas/) |
+| Diagramas (casos de uso, classes, DER, sequência, atividade) | [`diagramas/`](diagramas/) (reorganizados em 30/11) |
 
 ### Sprint 2
 
@@ -79,8 +79,8 @@ Arquivos em [`entregas/`](entregas/), por sprint.
 
 ## Convenções
 
-- Diagramas versionados como **fonte** (`.mmd`/`.txt` Mermaid, `.puml` ou `.drawio`) **e** como imagem
-  exportada (`.png`), para serem legíveis no GitHub e coláveis no ERS.
+- Diagramas versionados como imagem (`.png`, uma por página, em `diagramas/NN_Nome_PNG/`), legíveis no
+  GitHub e coláveis no ERS; as fontes editáveis antigas ficam em `diagramas/_backup/`.
 - Nomes em português, coerentes com o vocabulário do ERS.
 - Todo requisito citado usa o mesmo identificador do ERS (RF01, RN003…).
 - Nenhum documento contém segredo, senha real ou dado pessoal; valores sensíveis vão no `.env` ou no

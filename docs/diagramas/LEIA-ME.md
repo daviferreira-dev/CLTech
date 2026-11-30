@@ -3,39 +3,44 @@
 Revisão de 24/10/2026 e nova revisão de 20/11/2026 (Sprint 3): os diagramas foram conferidos contra
 o código (`prisma/schema.prisma`, `src/server` e as rotas em `src/app`). Veja "O que mudou em 20/11".
 
-**Estado dos PNGs (20/11):** todos os PNGs foram regenerados. Os casos de uso e as atividades
-(que eram PlantUML) foram convertidos para Mermaid (`flowchart`): casos de uso com atores e elipses,
-atividades com as raias como `subgraph`. Os PNGs mantêm o mesmo nome. Os `.puml` ficam como fonte
-histórica da versão de 24/10 e **não** são mais a fonte: edite os `*_mermaid.txt`. O
-`Diagrama_Casos_de_Uso.drawio` é da Sprint 1 e não foi atualizado.
+## Organização atual (30/11)
 
-## Prontos (já colados na ERS v2.0)
+Cada diagrama tem uma pasta `NN_Nome_PNG/` com **um PNG por página** (`..._p01_Titulo.png`), no tamanho
+que cabe legível numa folha da ERS. As versões anteriores foram para `_backup/` (ver abaixo).
 
-| Seção da ERS | PNG | Fonte (para editar) |
+| Pasta | Diagrama | Páginas |
 |---|---|---|
-| §5.1 Casos de uso (2 partes) | `Casos_de_Uso_1_Candidato.png`, `Casos_de_Uso_2_Recrutamento.png` | `Casos_de_Uso_*_mermaid.txt` (antes: `.puml`; `.drawio` da Sprint 1, desatualizado) |
-| §5.2 Classes | `Diagrama_Classes.png` | `Classes_mermaid.txt` |
-| §5.3.1 Sequência — Criar vaga e pipeline (RF04) | `Sequencia_1_Criar_Vaga.png` | `Sequencia_1_texto_mermaid.txt` |
-| §5.3.2 Sequência — Perfil, candidatura e triagem (RF02, RF03, RN001) | `Sequencia_2_Candidatura_Triagem.png` | `Sequencia_2_texto_mermaid.txt` |
-| §5.3.3 Sequência — Teste de código e correção (RF05, RF06) | `Sequencia_4_Teste_Codigo.png` | `Sequencia_4_Teste_Codigo_mermaid.txt` |
-| §5.4 DER | `Diagrama_DER.png` | `DER_mermaid.txt` |
-| §5.5.1 Atividade — Candidatura | `Atividade_1_Candidatura.png` | `Atividade_1_Candidatura_mermaid.txt` |
-| §5.5.2 Atividade — Teste e correção | `Atividade_2_Correcao.png` | `Atividade_2_Correcao_mermaid.txt` |
-| (fora da ERS) Sequência — Autenticação (RF01) | `Sequencia_3_Autenticacao.png` | `Sequencia_3_Autenticacao_mermaid.txt` |
+| `01_DER_PNG` | Entidade-relacionamento (§5.4 da ERS) | 6 |
+| `02_Classes_PNG` | Classes (§5.2) | 6 |
+| `03_Casos_de_Uso_1_Candidato_PNG` | Casos de uso do candidato (§5.1) | 4 |
+| `04_Casos_de_Uso_2_Recrutamento_PNG` | Casos de uso do recrutamento (§5.1) | 3 |
+| `05_Sequencia_1_Criar_Vaga_PNG` | Sequência: criar vaga e pipeline (RF04, §5.3.1) | 2 |
+| `06_Sequencia_2a_Perfil_Curriculo_GitHub_PNG` | Sequência: perfil, currículo e GitHub (RF02) | 2 |
+| `07_Sequencia_2b_Candidatura_Triagem_PNG` | Sequência: candidatura e triagem (RF03, RN001, §5.3.2) | 1 |
+| `08_Sequencia_3_Autenticacao_PNG` | Sequência: autenticação (RF01), fora da ERS | 4 |
+| `09_Sequencia_4_Teste_Codigo_PNG` | Sequência: teste de código e correção (RF05, RF06, §5.3.3) | 3 |
+| `10_Atividade_1_Candidatura_PNG` | Atividade: candidatura (§5.5.1) | 2 |
+| `11_Atividade_2_Correcao_PNG` | Atividade: teste e correção (§5.5.2) | 3 |
+| `12_Sequencia_5_Decisao_Recrutador_PNG` | Sequência: análise, ficha de entrevista e decisão | 3 |
+| `13_Sequencia_6_Senha_PNG` | Sequência: recuperar, redefinir e trocar a senha | 3 |
+| `14_Sequencia_7_LGPD_PNG` | Sequência: baixar os dados e excluir a conta | 2 |
+| `15_Estados_PNG` | Estados: vaga, candidatura, submissão do teste e conta externa | 5 |
+| `16_Arquitetura_PNG` | Arquitetura: requisições em produção, entrega e operação | 2 |
 
 O cartão S1·9 do Trello pede sequências de processos ligados ao valor da solução, não de
 login/cadastro; por isso a Sequência 3 ficou fora da ERS.
 
-O casos de uso é apresentado em duas partes porque inteiro não cabe legível numa página. Ao
-mudar um caso de uso, mudar o `*_mermaid.txt` correspondente (o `.drawio` ficou na Sprint 1).
+## Fontes editáveis
+
+O diretório só guarda os PNGs. As fontes (Mermaid `*_mermaid.txt`, `.puml` e `.drawio`) estão em
+`_backup/sprint 2/` e `_backup/sprint 1/` e servem de ponto de partida, mas **podem estar mais antigas que os
+PNGs novos**: confira contra o PNG antes de editar.
 
 ## Como editar e gerar de novo
 
 - **Mermaid (`.txt`)**: colar em `draw.io → Arrange → Insert → Advanced → Mermaid`, ou gerar o
-  PNG com `npx @mermaid-js/mermaid-cli -i arquivo.txt -o arquivo.png -s 2 -b white`. Em 20/11 foi
-  feito localmente com o pacote do npm e o Chrome instalado
-  (`-p puppeteer.json` com `executablePath` apontando para o Chrome).
-- **`.puml` (histórico)**: só se quiser reabrir a versão antiga: `java -jar plantuml.jar -charset UTF-8 arquivo.puml`.
+  PNG com `npx @mermaid-js/mermaid-cli -i arquivo.txt -o arquivo.png -s 2 -b white`.
+- **`.puml` (histórico)**: `java -jar plantuml.jar -charset UTF-8 arquivo.puml`.
 
 ## O que mudou em 30/11 (spec 010)
 
@@ -80,4 +85,6 @@ Nenhuma aberta. As duas que existiam (RF06 passo 5 / RN005 e RF04-A2) foram corr
 
 ## `_backup/`
 
-Versões antigas, **desatualizadas — não usar**. O histórico completo também está no git.
+- `sprint 1/`: diagramas em draw.io da Sprint 1, **desatualizados, não usar**.
+- `sprint 2/`: PNGs e fontes (Mermaid, PlantUML, draw.io) da versão de 20/11 e 30/11, anteriores à
+  reorganização em páginas. O histórico completo também está no git.

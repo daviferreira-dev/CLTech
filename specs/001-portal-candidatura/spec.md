@@ -4,7 +4,7 @@
 
 **Created**: 2026-09-12
 
-**Status**: Draft
+**Status**: Implementada (Sprints 1 e 2)
 
 **Input**: User description: "Sprint 1 da CLTech (entrega 14/09/2026): fundação web do portal de recrutamento. Escopo: [RF01] Autenticação e Cadastro; [RF02] Gestão de Perfil do Candidato; [RF03] Busca e Candidatura a Vagas; e o modelo de dados relacional completo que suportará também as Sprints 2 e 3."
 

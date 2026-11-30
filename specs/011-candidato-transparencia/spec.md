@@ -6,7 +6,7 @@
 
 **Created**: 2026-11-07
 
-**Status**: Draft (divisão aprovada em conversa, 07/11; escopo a revisar com a equipe)
+**Status**: Draft, **não implementada** (conferido em 30/11: sem `Notification`, `ReviewRequest` nem ação de desistir); a D6 espera o orientador
 
 **Input**: proposta da demanda da 3aq (`docs/entregas/PROPOSTA_INICIAL_DEMANDA.pdf`) —
 "oferecer feedback automático e imediato aos candidatos" e o cuidado com "viés
