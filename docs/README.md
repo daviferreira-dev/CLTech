@@ -1,71 +1,87 @@
-# docs — Documentação acadêmica da CLTech
+# docs — Documentação da CLTech
 
-Artefatos exigidos pela disciplina, organizados por tipo.
+Índice da pasta `docs/`. Para uma visão geral do projeto, comece pelo [README da raiz](../README.md).
+
+A documentação **técnica por funcionalidade** (requisitos detalhados, plano, modelo de dados e contratos
+de cada spec) fica em [`specs/`](../specs/), não aqui.
 
 ```text
 docs/
-├── diagramas/    Casos de uso, classes, DER, sequência, atividade
-├── prototipo/    Protótipo das interfaces e navegação
-└── entregas/     Checklists e evidências por sprint
+├── README.md                  este índice
+├── manual-execucao.md         instalar, implantar e executar
+├── deploy-vercel.md           publicar na Vercel + Supabase
+├── incidente.md               rollback, backup e o que fazer quando a produção quebra
+├── api.md                     documentação final da API
+├── rastreabilidade.md         requisito → spec → código → teste
+├── revisao-design.md          rodadas de revisão de design e UX
+├── diagramas/                 casos de uso, classes, DER, sequência, atividade
+├── entregas/                  documentos entregues por sprint
+├── prototipo/                 reservada para o protótipo das interfaces
+└── superpowers/plans/         planos de implementação gerados no desenvolvimento
 ```
 
-A documentação **técnica** (requisitos detalhados, decisões de arquitetura, modelo de dados
-e contratos de API) fica em [`specs/`](../specs/), não aqui.
+## Para usar e operar o sistema
 
-## Entregáveis da Sprint 1 — 14/09/2026
-
-| # | Entregável | Situação | Onde |
-|---|---|---|---|
-| 1 | Documento da demanda + evidência na SAGA | ✅ Pronto | [`entregas/PROPOSTA_INICIAL_DEMANDA.pdf`](entregas/PROPOSTA_INICIAL_DEMANDA.pdf) |
-| 2 | ERS — Especificação de Requisitos de Software | ✅ Pronto | [`CLTech - ERS.docx`](../CLTech%20-%20ERS.docx) |
-| 3 | Lista priorizada de RF, RNF e RN | ✅ Pronto | ERS, seção 2.4 |
-| 4 | Fluxos, subfluxos, alternativas e exceções dos RF | ✅ Pronto | ERS, seção 2.1 |
-| 5 | Cenários de verificação de todos os RNF | ⬜ Pendente | `entregas/` |
-| 6 | Diagrama de casos de uso | ✅ Pronto | [`diagramas/Diagrama_Casos_de_Uso.drawio.png`](diagramas/Diagrama_Casos_de_Uso.drawio.png) |
-| 7 | Diagrama de classes | ✅ Pronto | [`diagramas/Diagrama_Classes.drawio.png`](diagramas/Diagrama_Classes.drawio.png) |
-| 8 | Diagrama Entidade-Relacionamento (DER) | ✅ Pronto | [`diagramas/Diagrama_DER.drawio.png`](diagramas/Diagrama_DER.drawio.png) |
-| 9 | Dois diagramas de sequência dos processos principais | 🟡 Fonte pronta, falta exportar PNG | [`diagramas/Diagrama_Sequencia1.drawio`](diagramas/Diagrama_Sequencia1.drawio) · [`Diagrama_Sequencia_2.drawio`](diagramas/Diagrama_Sequencia_2.drawio) |
-| 9b | Dois diagramas de atividade (ERS seção 5.4) | 🟡 Fonte pronta, falta exportar | [`Atividade_1_Candidatura.puml`](diagramas/Atividade_1_Candidatura.puml) · [`Atividade_2_Correcao.puml`](diagramas/Atividade_2_Correcao.puml) |
-| 10 | Protótipo das 3 principais interfaces e navegação | ⬜ Pendente | `prototipo/` |
-| 11 | Matriz de integração das unidades curriculares | ⬜ Pendente | `entregas/` |
-| 12 | Repositório com README e estrutura inicial | ✅ Pronto | [README](../README.md) |
-
-> **Como renderizar e exportar os diagramas, e os textos prontos para colar nas seções 5.1 e
-> 5.2 do ERS**: ver [`diagramas/LEIA-ME.md`](diagramas/LEIA-ME.md).
-
-## Fontes para os itens pendentes
-
-Os artefatos abaixo já contêm o conteúdo necessário para produzir os diagramas — não é
-preciso partir do zero:
-
-| Para produzir | Use como fonte |
+| Documento | Para quê |
 |---|---|
-| Diagrama de classes e DER | [`data-model.md`](../specs/001-portal-candidatura/data-model.md) — 14 entidades com campos, tipos e relações |
-| Diagramas de sequência | [`spec.md`](../specs/001-portal-candidatura/spec.md) — cenários de aceitação; e [`contracts/api.md`](../specs/001-portal-candidatura/contracts/api.md) — rotas e erros |
-| Diagrama de casos de uso | ERS seção 2.1 — atores e RF01 a RF09 |
-| Cenários de verificação dos RNF | ERS seção 2.2 e os critérios de sucesso SC-001 a SC-009 da spec |
-| Protótipo | Telas listadas no [README do frontend](../frontend/README.md) |
+| [manual-execucao.md](manual-execucao.md) | Rodar localmente do zero, acessar a versão em nuvem, implantar, testar e demonstrar |
+| [deploy-vercel.md](deploy-vercel.md) | Passo a passo da publicação na Vercel + Supabase, migrações automáticas e problemas comuns |
+| [incidente.md](incidente.md) | Rollback, restauração do backup semanal e roteiro de incidente |
+| [api.md](api.md) | Todas as rotas HTTP: papel exigido, corpo, resposta, códigos de erro, limites de uso (429) e rotas de cron |
 
-## Divergências em relação ao ERS
+## Para entender o que foi construído
 
-Nove pontos em que a implementação difere do `CLTech - ERS.docx` v1.0 estão registrados,
-justificados e com prazo de ação em
-[`specs/001-portal-candidatura/ers-divergences.md`](../specs/001-portal-candidatura/ers-divergences.md).
-Dois deles precisam ser levados para a próxima revisão do ERS antes da Sprint 2 — em
-especial o **D4**, que altera o RF07 e **exige aval do professor**.
+| Documento | Para quê |
+|---|---|
+| [rastreabilidade.md](rastreabilidade.md) | Liga cada requisito do ERS à spec, ao código e ao teste que o verifica |
+| [diagramas/](diagramas/) | Casos de uso, classes, DER, sequência e atividade, em imagem e em fonte editável. Guia em [`diagramas/LEIA-ME.md`](diagramas/LEIA-ME.md) |
+| [revisao-design.md](revisao-design.md) | Decisões de design e UX, rodada a rodada |
+| [`../DESIGN.md`](../DESIGN.md) | Fonte da identidade visual: cores, tipografia e componentes |
+| [`../specs/`](../specs/) | Uma pasta por funcionalidade, com `spec.md`, `plan.md`, `data-model.md` e contratos |
+| [`../specs/001-portal-candidatura/ers-divergences.md`](../specs/001-portal-candidatura/ers-divergences.md) | Pontos em que a implementação difere do ERS, justificados |
 
-## Diagramas de sequência sugeridos
+## Entregas acadêmicas
 
-Os dois processos que melhor representam a solução:
+Arquivos em [`entregas/`](entregas/), por sprint.
 
-1. **Candidatura a uma vaga** (RF03) — cobre autenticação, validação de currículo, criação
-   da candidatura e o bloqueio de inscrição duplicada
-2. **Correção automática do teste de código** (RF06) — cobre submissão, execução em
-   sandbox, geração do relatório e avanço de etapa; é o núcleo da demanda da 3aq
+### Sprint 1 — 14/09/2026
+
+| Entregável | Arquivo |
+|---|---|
+| Documento da demanda | [`PROPOSTA_INICIAL_DEMANDA.pdf`](entregas/PROPOSTA_INICIAL_DEMANDA.pdf) |
+| ERS — Especificação de Requisitos de Software (v1.0 e v1.1) | [`CLTech - ERS v1.1.docx`](entregas/_versoes/CLTech%20-%20ERS%20v1.1.docx) · [`CLTech - ERS v1.1.pdf`](entregas/CLTech%20-%20ERS%20v1.1.pdf) · [`_versoes/`](entregas/_versoes/) |
+| Diagramas (casos de uso, classes, DER, sequência, atividade) | [`diagramas/`](diagramas/) |
+
+### Sprint 2
+
+| Entregável | Arquivo |
+|---|---|
+| Relatório de testes | [`Sprint2_Relatorio_Testes.md`](entregas/Sprint2_Relatorio_Testes.md) |
+| Dificuldades e decisões | [`Sprint2_Dificuldades_Decisoes.md`](entregas/Sprint2_Dificuldades_Decisoes.md) |
+
+### Sprint 3 — 30/11/2026
+
+| Entregável | Arquivo |
+|---|---|
+| ERS versão final | [`CLTech - ERS v2.0.docx`](entregas/CLTech%20-%20ERS%20v2.0.docx) · [`CLTech - ERS v2.0.pdf`](entregas/CLTech%20-%20ERS%20v2.0.pdf) |
+| Linha de base do tempo de contratação (spec 010) | [`linha-de-base.md`](entregas/linha-de-base.md) |
+| Mudanças do ERS | [`Sprint3_ERS_mudancas.md`](entregas/Sprint3_ERS_mudancas.md) |
+| Guia de apresentação | [`Sprint3_Guia_Apresentacao.md`](entregas/Sprint3_Guia_Apresentacao.md) |
+| Relatório de testes | [`Sprint3_Relatorio_Testes.md`](entregas/Sprint3_Relatorio_Testes.md) |
+| Backlog final | [`Sprint3_Backlog_Final.md`](entregas/Sprint3_Backlog_Final.md) |
+| Limitações e evolução | [`Sprint3_Limitacoes_e_Evolucao.md`](entregas/Sprint3_Limitacoes_e_Evolucao.md) |
+| Banco de dados | [`Sprint3_Banco_de_Dados.md`](entregas/Sprint3_Banco_de_Dados.md) |
+| Participação individual | [`Sprint3_Participacao_Individual.md`](entregas/Sprint3_Participacao_Individual.md) |
+| Rastreabilidade | [`rastreabilidade.md`](rastreabilidade.md) |
+| Documentação da API | [`api.md`](api.md) |
+| Manual de instalação, implantação e execução | [`manual-execucao.md`](manual-execucao.md) |
+| README do repositório | [`../README.md`](../README.md) |
 
 ## Convenções
 
-- Diagramas versionados como **fonte** (`.mmd`, `.puml` ou `.drawio`) **e** como imagem
-  exportada (`.png` ou `.svg`), para serem legíveis no GitHub e coláveis no ERS
-- Nomes em português, coerentes com o vocabulário do ERS
-- Toda entidade e requisito citado em diagrama usa o mesmo identificador do ERS (RF01, RN003…)
+- Diagramas versionados como **fonte** (`.mmd`/`.txt` Mermaid, `.puml` ou `.drawio`) **e** como imagem
+  exportada (`.png`), para serem legíveis no GitHub e coláveis no ERS.
+- Nomes em português, coerentes com o vocabulário do ERS.
+- Todo requisito citado usa o mesmo identificador do ERS (RF01, RN003…).
+- Nenhum documento contém segredo, senha real ou dado pessoal; valores sensíveis vão no `.env` ou no
+  painel da Vercel.
