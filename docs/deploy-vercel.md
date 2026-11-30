@@ -23,7 +23,8 @@ O repositório já traz o que dá para deixar pronto:
       está no GitHub, não o que está na sua máquina.
 - [ ] Nada a fazer com as migrações: o build de **produção** aplica sozinho (ver
       "Migrações automáticas" abaixo). Não precisa de variável nova (passo 3).
-- [ ] Seed presente: `pnpm db:seed` (idempotente; rodar de novo não duplica nada).
+- [ ] **Nunca rode o seed (`pnpm db:seed` / `prisma db seed`) no banco de produção.** Ele cria
+      candidatos, vagas e contas fictícias com senha pública. O seed é só para o banco local.
 
 ## 2. Criar o OAuth App do GitHub para produção
 
@@ -118,10 +119,15 @@ A região já vem de `vercel.json`; não precisa mexer em *Settings → Function
 
 Na URL pública:
 
-- [ ] `/vagas` lista as vagas do seed, sem login.
-- [ ] Login com a conta de recrutador de produção cai em `/recrutamento` com o painel preenchido.
-      Não deixe as contas do seed (`recrutador@3aq.dev`, `admin@3aq.dev`) com a senha de demonstração:
-      ela é pública no repositório. Troque o e-mail delas por um seu e defina a senha por "esqueci minha senha".
+- [ ] `/vagas` abre sem login (vazia até o primeiro recrutador publicar uma vaga).
+- [ ] **Primeiro recrutador ou administrador:** crie a conta pelo cadastro normal (`/cadastro`) e
+      promova o papel com um UPDATE pontual no SQL Editor do Supabase:
+
+      ```sql
+      UPDATE "User" SET role = 'RECRUITER' WHERE email = '<email-do-recrutador>';  -- ou 'ADMIN'
+      ```
+
+      Confira que o UPDATE afetou exatamente 1 linha. Depois, o login dessa conta cai em `/recrutamento`.
 - [ ] Cadastro de um candidato novo, envio de um currículo **PDF** em `/perfil`: o perfil aparece
       pré-preenchido. Se aparecer "não foi possível ler o currículo", ver o item 8.
 - [ ] Candidatura a uma vaga e o percentual de compatibilidade aparecendo na lista.
@@ -137,6 +143,27 @@ Na URL pública:
 | Cron só 1 vez por dia, com até 59 min de atraso (plano gratuito; o limite é de 100 crons por projeto) | As rotas `/api/internal/code-tests/expire` e `/api/internal/recruiter-digest` exportam `GET` (que chama o `POST`) e estão agendadas em `vercel.json`, uma vez por dia cada; o resumo sai por volta das 8h de Brasília | O prazo também expira sempre que o candidato ou o recrutador abrem o desafio, então o atraso de até um dia não afeta ninguém. Os parados também aparecem no painel a qualquer hora |
 | Judge0 público (`ce.judge0.com`) fora do ar ou sem `SANDBOX_URL` | Teste de código não é corrigido (fica "pendente") | Esperar o serviço voltar ou apontar `SANDBOX_URL` para um Judge0 próprio |
 | Supabase gratuito pausa após inatividade | Toda rota com banco falha | Restaurar o projeto no painel do Supabase antes de apresentar |
+| Tempo máximo de função (exige **Fluid compute ligado**, teto de 300 s no Hobby) | Sem Fluid compute o teto cai para 60 s e o build recusa `maxDuration` maior | Conferir em Settings → Functions; ver "Tempo de execução e limites" abaixo |
+
+### Tempo de execução e limites
+
+O projeto `cltech-3aq` está com Fluid compute ligado (timeout padrão de 300 s). As rotas que executam ou corrigem código declaram `maxDuration`:
+
+| Rota | `maxDuration` | Por quê |
+|---|---|---|
+| `POST /api/me/applications/[id]/code-test/run` | 120 s | Casos visíveis; o orçamento interno é de 90 s (`RUN_BUDGET_MS`) |
+| `POST .../code-test/submit`, `GET .../code-test`, página `/desafios/[applicationId]`, `GET /api/recruiter/applications/[id]`, `/api/internal/code-tests/expire` | 300 s | Disparam ou retomam a correção em segundo plano; o orçamento da correção é de 240 s (`GRADING_BUDGET_MS`) |
+
+Se o orçamento acabar, nada se perde: a execução de teste devolve o crédito ao candidato (resposta 503) e a correção volta para a fila, sendo retomada na próxima consulta.
+
+**Uma execução por vez:** a trava fica na coluna `Candidate.codeRunStartedAt`. Ela é solta no fim da execução e expira sozinha em 3 minutos (`RUN_LOCK_MS`) se a função morrer no meio. Se um candidato reclamar de "Já existe uma execução sua em andamento" por mais de 3 minutos, isso é um bug, não algo para destravar à mão.
+
+**Limites de uso por usuário** (tabela `RateLimit`, janela de 15 minutos, resposta 429):
+
+| Ação | Limite |
+|---|---|
+| Envio de currículo | 10 |
+| Conectar o GitHub ou sincronizar uma conta externa | 5 |
 
 ## 8. Problemas comuns
 

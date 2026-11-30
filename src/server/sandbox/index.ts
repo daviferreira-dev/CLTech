@@ -53,7 +53,8 @@ const JUDGE0_LANGUAGE_ID: Record<string, number> = {
   go: 60,
 };
 
-const HTTP_TIMEOUT_MS = 30_000;
+/** Pior caso de um caso no Judge0; runCases usa para não começar um caso que não cabe no prazo. */
+export const HTTP_TIMEOUT_MS = 30_000;
 const MEMORY_LIMIT_KB = 128_000;
 
 interface Judge0Response {
