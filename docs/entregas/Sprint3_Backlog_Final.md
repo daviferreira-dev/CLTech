@@ -1,6 +1,6 @@
 # Backlog final — CLTech (Sprint 3)
 
-**Data**: 20/11/2026 · **Base**: `main` após o PR #30 · **Fontes**: `specs/`, `specs/ORDEM-EXECUCAO.md`,
+**Data**: 20/11/2026, atualizado em 30/11/2026 · **Base**: `main` após o PR #40 · **Fontes**: `specs/`, `specs/ORDEM-EXECUCAO.md`,
 `specs/DIVISAO-EQUIPE.md`, `gh pr list --repo daviferreira-dev/CLTech --state all` e `git log`.
 
 Os PRs são do repositório `daviferreira-dev/CLTech`. Até o fim da Sprint 2 o trabalho entrava
@@ -56,8 +56,23 @@ direto na `main` (sem PR); por isso as specs 001 a 007 aparecem com o commit, n�
 | #29 | Transições em menus, diálogos, campos com erro e cartões | RNF04 |
 | #30 | Smoke de produção a cada 6 h, backup cifrado dos currículos, documentação do Judge0 público | RNF02, operação |
 | #31 | Spec 010 (Cassiano): card da meta com filtro de período (`src/server/jobs/metrics.ts`), candidatos parados (`stalled.ts`), tempo por etapa na visão geral, resumo diário por e-mail às 8h (`digest.ts`, cron `/api/internal/recruiter-digest`), variáveis no `.env.example` e `docs/entregas/linha-de-base.md` | RF07 (spec 010) |
+| #32 | Riscos da análise de System Design: login OAuth recusa provedor sem verificador de e-mail, teste de código fora da transação (reserva atômica, crédito devolvido em falha), decisões sem corrida (update condicional), migration com índices e travas únicas (etapa aberta, currículo vigente), limite de uso no upload de currículo e no sync, CI fixado em `ubuntu-24.04` | RNF01, RNF02, RF05 |
+| #33 | RLS ligado em todas as tabelas por migration e checagem no CI, campo sem rótulo e alvos de toque de 24 px, PDF de fixture real com teste de extração, remoção de código sem uso, revisão de autorização das rotas | RNF01, RNF04 |
+| #34 | ERS v2.0 (.docx e PDF), matriz de rastreabilidade, backlog final, limitações e guia de apresentação | Documentação |
+| #35 | README, manual de execução e documentação da API finais | Documentação |
+| #36, #37 | Relatório e evidências de testes da Sprint 3; participação individual | Documentação |
+| #38 | Diagramas coerentes com o sistema e banco final com dados de demonstração | Documentação |
+| #39 | Relato do testador: formato de data no perfil, **excluir rascunho** sem candidaturas, **reabrir** vaga encerrada, **arquivar/desarquivar** vaga (migration `archivedAt`) e **remover currículo** (versões sem candidatura saem do banco e do Storage) | RF04, RF02 |
+| #40 | Matriz de rastreabilidade v3.1 | Documentação |
 
-### 1.3 Decisões que fecharam itens do ERS
+### 1.3 Pós-PR #30: o que mudou desde a primeira versão deste backlog
+
+Conferido no código em 30/11: reabrir e arquivar vaga (`POST …/reopen`, `POST|DELETE …/archive`), excluir
+rascunho (`DELETE /api/recruiter/jobs/{id}`), remover currículo (`DELETE /api/me/resume`), RLS em todas as
+tabelas, 16 migrations, 44 arquivos de rota, 424 testes (unitários e integração) e 124 e2e no PR #39. A tela do
+candidato mostra `WITHDRAWN`, mas nenhuma ação leva a ele (item da spec 011, abaixo).
+
+### 1.4 Decisões que fecharam itens do ERS
 
 | Decisão | Resultado |
 |---|---|
@@ -95,14 +110,14 @@ direto na `main` (sem PR); por isso as specs 001 a 007 aparecem com o commit, n�
 
 | Item | Spec / origem | Responsável previsto | Situação |
 |---|---|---|---|
-| Estudo de esforço da equipe (FR-1008, parte 2) | `specs/010-velocidade-indicadores`, `docs/entregas/linha-de-base.md` | Cassiano | Protocolo pronto; faltam as medições com duas pessoas |
-| Desistir da candidatura, avisos no sistema, "o que encontramos", revisão humana | `specs/011-candidato-transparencia` | Guilherme | Rascunho; depende do OK do orientador para a D6 |
-| Prazo de guarda e exclusão automática dos dados | `specs/012-prazo-de-guarda` | Davi | Proposta; prazos esperam equipe e orientador |
-| Fichas de entrevista e notas automáticas no export LGPD | 009 FR-909 | Davi | Espera o orientador |
-| Banco de talentos com histórico, convite para vaga nova e busca com o Gemini | `DIVISAO-EQUIPE.md`, próxima rodada | Cassiano | Sem spec |
-| Detecção de cola no teste de código | `DIVISAO-EQUIPE.md`, próxima rodada | Guilherme | Sem spec |
-| Convite real por e-mail em "Convidar para nova vaga" | RF09 | — | Hoje só abre a lista de vagas |
+| Estudo de esforço da equipe (FR-1008, parte 2) | `specs/010-velocidade-indicadores`, `docs/entregas/linha-de-base.md` | Cassiano | Protocolo pronto; faltam as medições com duas pessoas (conferido: nenhum resultado no repositório) |
+| Desistir da candidatura, avisos no sistema, "o que encontramos", revisão humana | `specs/011-candidato-transparencia` | Guilherme | Rascunho, **sem código**: não há modelos `Notification` nem `ReviewRequest` e nenhuma rota leva a `WITHDRAWN`; depende do OK do orientador para a D6 |
+| Prazo de guarda e exclusão automática dos dados | `specs/012-prazo-de-guarda` | Davi | Proposta, **sem código**: nada é apagado sozinho e não há coluna de último acesso; prazos esperam equipe e orientador |
+| Fichas de entrevista e notas automáticas no export LGPD | 009 FR-909 | Davi | Espera o orientador; conferido: `exportMyData` ainda não inclui fichas nem notas automáticas |
+| Banco de talentos com histórico, convite para vaga nova e busca com o Gemini | `DIVISAO-EQUIPE.md`, próxima rodada | Cassiano | Sem spec e sem código (nenhuma menção a Gemini no repositório) |
+| Detecção de cola no teste de código | `DIVISAO-EQUIPE.md`, próxima rodada | Guilherme | Sem spec e sem código |
+| Convite real por e-mail em "Convidar para nova vaga" | RF09 | — | Conferido: o botão em `CandidateSearch.tsx` só abre a lista de vagas |
 | Judge0 próprio (VM) | D2 | — | Ver `Sprint3_Limitacoes_e_Evolucao.md` |
 | Domínio próprio para o e-mail | RN005 | — | Ver `Sprint3_Limitacoes_e_Evolucao.md` |
-| Teste de carga (CT-RNF03), Lighthouse e leitor de tela (CT-RNF04), CT-RNF06 real | ERS, seção 2.2 | — | Não executados |
-| Pasta `specs/008-*` com a spec dos modelos de e-mail | PR #12 | — | O código cita "spec 008", mas a pasta não existe |
+| Teste de carga (CT-RNF03), Lighthouse, leitor de tela e axe (CT-RNF04), CT-RNF06 real | ERS, seção 2.2 | — | Não executados; não há k6, axe nem Lighthouse no `package.json` nem no CI |
+| Pasta `specs/008-*` com a spec dos modelos de e-mail | PR #12 | — | O código (`JobBuilder`, `builder.ts`, `library.ts`, `emailMoments.ts`) ainda cita "spec 008", mas a pasta não existe |
