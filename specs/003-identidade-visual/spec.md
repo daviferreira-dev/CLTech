@@ -4,7 +4,7 @@
 
 **Created**: 2026-10-20
 
-**Status**: Draft
+**Status**: Implementada (Sprint 3)
 
 **Input**: User description: "Estilização das telas seguindo o modelo visual das referências
 (listagem de vagas e perfil do candidato). Apenas a identidade visual muda — todas as

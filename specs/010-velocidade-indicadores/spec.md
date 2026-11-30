@@ -6,7 +6,7 @@
 
 **Created**: 2026-11-07
 
-**Status**: Draft (divisão aprovada em conversa, 07/11; escopo a revisar com a equipe)
+**Status**: Implementada (PR #31, 27/11), exceto o estudo de esforço da equipe (FR-1008, parte 2), que espera as medições
 
 **Input**: proposta da demanda da 3aq (`docs/entregas/PROPOSTA_INICIAL_DEMANDA.pdf`) —
 "diminuir em pelo menos 50% o tempo gasto entre o anúncio da vaga e a proposta final".
