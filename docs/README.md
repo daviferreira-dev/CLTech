@@ -73,6 +73,8 @@ Arquivos em [`entregas/`](entregas/), por sprint.
 | Banco de dados | [`Sprint3_Banco_de_Dados.md`](entregas/Sprint3_Banco_de_Dados.md) |
 | Participação individual | [`Sprint3_Participacao_Individual.md`](entregas/Sprint3_Participacao_Individual.md) |
 | Rastreabilidade | [`rastreabilidade.md`](rastreabilidade.md) |
+| Matriz das unidades curriculares | [`Sprint3_Matriz_Unidades_Curriculares.md`](entregas/Sprint3_Matriz_Unidades_Curriculares.md) |
+| Evidências de teste (logs, medições, capturas de tela) | [`evidencias-sprint3/`](entregas/evidencias-sprint3/) |
 | Documentação da API | [`api.md`](api.md) |
 | Manual de instalação, implantação e execução | [`manual-execucao.md`](manual-execucao.md) |
 | README do repositório | [`../README.md`](../README.md) |

@@ -1,5 +1,11 @@
 # Guia de apresentação — CLTech na Mostra de Projetos (07 a 11/12/2026)
 
+> **Atualização de 30/11/2026.** A apresentação final é a **"CLTech Mostra SENAI"** no Canva, com 10
+> slides. Cada slide tem nas notas a fala e o tempo, e o slide 10 traz o roteiro da demonstração e um QR
+> code do site. O roteiro abaixo, de 13 slides, foi a base dela e continua valendo para a demonstração
+> (seção 3) e para as perguntas (seção 4). Os números de testes que valem são os do CI final da `main`:
+> **443 testes de lógica e banco e 124 de navegação** (seção 1 de **[Testes]**).
+
 **Para quem é**: o integrante que vai montar os slides e apresentar, mesmo sem ter acompanhado o
 desenvolvimento. **Público**: visitantes que não conhecem a 3aq, o curso nem as tecnologias.
 **Escrito em**: 23/11/2026, com base na `main` depois do PR #30 e nos documentos da Sprint 3.
@@ -129,14 +135,14 @@ Nunca corte o slide 7 (a nota não decide) nem o 11 (limitações).
 ### Slide 10 — Qualidade em números
 - **Frase-chave**: "Testado automaticamente a cada alteração."
 - **Mostrar** (todos de **[Testes]**, seção 1):
-  - 402 testes automáticos de lógica e banco, todos passando;
-  - 114 testes que simulam uma pessoa usando o site (57 cenários, no computador e no celular), todos passando;
+  - 443 testes automáticos de lógica e banco, todos passando no CI final da `main`;
+  - 124 testes que simulam uma pessoa usando o site (cada cenário no computador e no celular), todos passando;
   - 80% da lógica do servidor coberta por testes (80,2%);
   - telas carregando em até 0,24 s no teste local e até 0,3 s em produção (seção 5.1);
-  - de 137 testes na Sprint 2 para 402 na Sprint 3.
+  - de 137 testes na Sprint 2 para 443 na Sprint 3.
   E de **[Backlog]**: 31 pull requests (pacotes de alteração revisados) integrados.
-- **Fala**: "Toda alteração passa por uma bateria de testes antes de ir para o ar. São 402 testes de
-  lógica e 114 que abrem o site e clicam como um usuário faria, no tamanho de computador e de celular.
+- **Fala**: "Toda alteração passa por uma bateria de testes antes de ir para o ar. São 443 testes de
+  lógica e 124 que abrem o site e clicam como um usuário faria, no tamanho de computador e de celular.
   Se algum falha, a alteração não entra."
 
 ### Slide 11 — Limitações (com honestidade)
@@ -233,10 +239,10 @@ Conta: `recrutador@3aq.dev` (local).
 | A demanda pedia Python para a IA. Por que TypeScript? | O cálculo é o mesmo nas duas linguagens: comparar tecnologias e contar testes, sem modelo de IA treinado. Colocar em Python exigiria um segundo serviço no ar, mais custo e mais ponto de falha, sem nota melhor. A decisão está registrada (D11 em `specs/001-portal-candidatura/ers-divergences.md`) e a migração para Python é uma troca de módulo, não uma reescrita. |
 | O código do candidato vai para o Judge0 público. E a privacidade? | É verdade, e o aviso de privacidade diz isso. Só o código do teste vai, sem nome nem e-mail. É uma limitação do plano gratuito: a evolução é rodar o Judge0 num servidor próprio, mudando só um endereço na configuração **[Limites]**, item 1. |
 | Como vocês tratam a LGPD? | Telefone, currículo, código e comentários cifrados com AES-256; só recrutador e administrador veem dados do candidato (33 testes de acesso **[Testes]**); o cadastro mostra o link do aviso de privacidade; o candidato exporta os dados e exclui a conta pelo perfil. Depois da exclusão, o dado ainda pode ficar até 30 dias na cópia de segurança cifrada, como diz o aviso (`docs/incidente.md`). O prazo de guarda automático (spec 012) ainda é proposta. |
-| Quanto custa? | O protótipo roda com custo zero, em planos gratuitos. A demanda limitava o protótipo a R$ 10.000 **[Demanda]**. Para produção, a ERS estima cerca de R$ 8.860 no primeiro ano e R$ 623 por mês depois (`CLTech - ERS v2.0.docx`, 1.2.4). |
+| Quanto custa? | O protótipo roda com custo zero, em planos gratuitos. A demanda limitava o protótipo a R$ 10.000 **[Demanda]**. Para produção, a ERS estima cerca de R$ 8.860 no primeiro ano e R$ 623 por mês depois (`CLTech - ERS v2.1.docx`, 1.2.4). |
 | A IA decide sozinha quem passa? | Não. A nota é informativa e não pode ser alterada; o sistema nunca avança nem reprova sozinho. Quem decide é o recrutador, e reprovar exige um motivo. |
 | O que ficou de fora? | O candidato poder desistir e pedir revisão humana (spec 011), o apagamento automático de dados antigos (spec 012) e o estudo de esforço da equipe que mediria o ganho real de tempo (FR-1008 da spec 010) **[Backlog]**. A meta de tempo e os candidatos parados (spec 010) entraram no PR #31. |
-| Como vocês testaram? | 402 testes automáticos de lógica e banco e 114 de navegação, no computador e no celular, rodando a cada alteração no GitHub; 80% da lógica do servidor coberta. Não fizemos teste de carga, com leitor de tela nem com usuários reais **[Testes]**. |
+| Como vocês testaram? | 443 testes automáticos de lógica e banco e 124 de navegação, no computador e no celular, rodando a cada alteração no GitHub; 80% da lógica do servidor coberta. Não fizemos teste de carga, com leitor de tela nem com usuários reais **[Testes]**. |
 | Isso funciona para muitas vagas e candidatos? | Foi feito e medido para protótipo, com dezenas de usuários. Não houve teste de carga; os pontos que limitam a escala estão em **[Limites]**, item 6. |
 
 Regra para responder: se não souber, diga "não medimos isso" ou "isso está nas limitações". Não invente

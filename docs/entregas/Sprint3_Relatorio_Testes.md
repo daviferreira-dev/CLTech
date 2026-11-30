@@ -9,6 +9,13 @@ build de produção (`next build && next start`). Nada rodou contra o banco ou o
 
 ## 1. Resumo
 
+> **Atualização final (30/11/2026, depois dos PRs #32 a #43).** Os números desta seção são da
+> execução local sobre o PR #31. O resultado que vale para a entrega é o CI da `main`:
+> **443 de 443 testes Vitest em 52 arquivos e 124 de 124 e2e** (cada cenário em 1280 e 360 px), com lint,
+> tipos, migrations, RLS em todas as tabelas e build aprovados
+> ([run 46460732471](https://github.com/daviferreira-dev/CLTech/actions/runs/46460732471)).
+> O Chromium do e2e, que falhava em 27/11, foi corrigido no PR #32 (runner fixado no Ubuntu 24.04).
+
 | Item | Resultado |
 |---|---|
 | Vitest (`pnpm test`) | **402 de 402 passaram**: 49 arquivos (19 unitários com 179 testes, 30 de integração com 223), **371 s** (6 min 11 s) |

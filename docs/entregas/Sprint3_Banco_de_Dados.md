@@ -3,7 +3,9 @@
 Cartão 5 da Sprint 3. Reúne o dicionário de dados, as migrations, o RLS, os índices, o que o seed
 cria, as contas de demonstração e uma revisão curta de performance. Revisado em 20/11/2026 contra
 `prisma/schema.prisma`, `prisma/migrations/` e `prisma/seed.ts`. Os tipos abaixo foram lidos do
-banco depois de aplicar as 13 migrations num Postgres 16 limpo, não copiados do schema.
+banco depois de aplicar as 13 primeiras migrations num Postgres 16 limpo, não copiados do schema.
+Atualizado em 30/11/2026 com as migrations 14 a 16 (índices, RLS em todas as tabelas e vaga
+arquivada), conferidas pelo SQL de cada uma.
 
 Banco: PostgreSQL 16 (Supabase em produção, contêiner `cltech-postgres` local). Acesso por Prisma 6.
 Os `id` são `text` com UUID gerado pelo Prisma no aplicativo (o banco não tem `DEFAULT` de UUID).
@@ -12,7 +14,8 @@ O diagrama do modelo está em `docs/diagramas/01_DER_PNG/`.
 ## 1. Resumo
 
 - 25 tabelas e 20 tipos enumerados.
-- 13 migrations (12 de estrutura e 1 de gatilho). Veja a seção 3.
+- 16 migrations: 14 de estrutura e índices, 1 de gatilho e 1 que liga o RLS em todas as tabelas. Veja a seção 3.
+- RLS ligado nas 25 tabelas, conferido pelo CI a cada mudança. Veja a seção 4.
 - 1 gatilho: `evaluation_immutable`, que impede `UPDATE` em `Evaluation`.
 - Dados pessoais e textos livres cifrados com AES-256-GCM no aplicativo: 6 colunas, mais o arquivo do currículo no bucket.
 - Seed idempotente: 8 vagas, 12 usuários, 10 candidaturas e 12 avaliações, entre outros dados (seção 7).
@@ -129,6 +132,7 @@ do Auth.js não grava tokens e o script `prisma/scripts/006-limpa-tokens-oauth.s
 | `softSkills` | text[] | sim | {} |  |
 | `summary` | text | sim |  |  |
 | `technologies` | text[] | sim | {} | entram no cálculo de compatibilidade |
+| `codeRunStartedAt` | timestamp(3) | sim |  | trava "uma execução de teste por vez" por candidato (migration 14) |
 
 ### Challenge
 
@@ -294,6 +298,7 @@ do Auth.js não grava tokens e o script `prisma/scripts/006-limpa-tokens-oauth.s
 | `rejectedEmailMode` | StageEmailMode | não | DEFAULT |  |
 | `rejectedEmailSubject` | text | sim |  |  |
 | `rejectedEmailTemplateId` | text | sim |  | FK → EmailTemplate (RESTRICT) |
+| `archivedAt` | timestamp(3) | sim |  | vaga encerrada tirada da lista padrão, sem apagar candidaturas (migration 16) |
 
 ### JobMatch
 
@@ -425,6 +430,9 @@ localmente, com `pnpm exec prisma migrate deploy` (ou `pnpm dev:setup`).
 | 11 | `20261031131416_email_templates` | `EmailTemplate`, os enumerados `EmailMoment` e `StageEmailMode`, os campos de e-mail em `Job` e `ProcessStage`, e os 10 modelos padrão (um por momento) |
 | 12 | `20261107034000_user_image` | `User.image` (foto do GitHub ou LinkedIn) |
 | 13 | `20261107085410_avaliacao_rh` | `InterviewEvaluation`, os enumerados `RejectionReason` e `InterviewRecommendation`, `Application.rejectionReason` e `rejectionFeedback`, e RLS ligado na tabela nova |
+| 14 | `20261119000000_indices_e_unicidade` | `Candidate.codeRunStartedAt`; 10 índices de chave estrangeira (seção 6); 2 índices únicos parciais: uma etapa aberta por candidatura e um currículo atual por candidato |
+| 15 | `20261123000000_rls_todas_as_tabelas` | Liga o RLS nas 25 tabelas, igualando local, testes e produção |
+| 16 | `20261130120000_job_archived_at` | `Job.archivedAt`, para arquivar vaga encerrada sem apagar dados |
 
 O CI (`scripts/check-migrations.ts`) barra migration nova com `CREATE TABLE` sem
 `ENABLE ROW LEVEL SECURITY` e qualquer comando destrutivo sem a linha `-- destrutiva-aprovada: <motivo>`.
@@ -433,8 +441,9 @@ O CI (`scripts/check-migrations.ts`) barra migration nova com `CREATE TABLE` sem
 
 O que o repositório garante:
 
-- A migration 13 liga o RLS em `InterviewEvaluation`. Conferido no banco local:
-  `relrowsecurity = true` só nessa tabela.
+- A migration 15 liga o RLS nas 25 tabelas. O CI confere a cada mudança, no banco criado só com
+  `prisma migrate deploy`, que nenhuma tabela de `public` ficou com `relrowsecurity = false`
+  (passo "RLS ligado em todas as tabelas" de `.github/workflows/ci.yml`).
 - Nenhuma política (`CREATE POLICY`) existe. O aplicativo conecta com o dono do banco, que
   ignora o RLS. A API pública do Supabase (papel `anon`) fica sem ler nada, porque RLS ligado sem
   política nega tudo.
@@ -442,10 +451,9 @@ O que o repositório garante:
   verificada pelo CI).
 
 Histórico: até a migration 13, só `InterviewEvaluation` tinha RLS nas migrations; nas outras 24
-tabelas o RLS de produção fora ligado à mão no Supabase (`docs/incidente.md`). Uma migration nova,
-criada em outra branch, liga o RLS em todas as tabelas antigas. Com ela, um banco criado só com
+tabelas o RLS de produção fora ligado à mão no Supabase (`docs/incidente.md`). A migration 15
+(PR #33) liga o RLS em todas as tabelas antigas. Com ela, um banco criado só com
 `prisma migrate deploy` (local, testes e produção) fica igual: RLS ligado em todas, sem política.
-Este documento foi conferido antes dessa migration entrar; confira `relrowsecurity` depois dela.
 
 ## 5. Gatilhos
 
@@ -476,6 +484,14 @@ Todas as chaves primárias são `id` (exceto `PasswordResetToken.tokenHash` e `R
 | `EmailTemplate` | `defaultFor` | único | um modelo padrão por momento |
 | `Experience`, `Education`, `Language`, `ProfileLink` | `candidateId` | comum | listas do perfil |
 | `PasswordResetToken` | `userId` | comum | apagar em cascata sem varrer a tabela |
+| `Account`, `Session` | `userId` | comum | migration 14: exclusão em cascata do usuário |
+| `Application` | `jobId`, `resumeId`, `currentStageId` | comum | migration 14: lista de candidatos da vaga, funil do painel |
+| `ApplicationStageHistory` | `applicationId`, `stageId` | comum | migration 14: histórico da candidatura |
+| `Evaluation` | `applicationId` | comum | migration 14: avaliações de uma candidatura |
+| `JobMatch` | `jobId` | comum | migration 14: exclusão em cascata da vaga |
+| `Resume` | `candidateId` | comum | migration 14: currículos do candidato |
+| `ApplicationStageHistory` | `applicationId` onde `exitedAt IS NULL` | único parcial | migration 14: no máximo uma etapa aberta por candidatura |
+| `Resume` | `candidateId` onde `isCurrent` | único parcial | migration 14: um currículo atual por candidato |
 
 Chaves estrangeiras (`ON DELETE`): `CASCADE` em tudo que pertence ao candidato, à vaga ou à
 candidatura (excluir a conta apaga o perfil, as candidaturas e as submissões, LGPD). `RESTRICT`
@@ -586,7 +602,13 @@ Nada foi medido em carga; o que está aqui vem do plano (`EXPLAIN`) e de leitura
 - Correção do teste: `UPDATE ... WHERE executionStatus = 'QUEUED'` é condicional e barato; só uma
   correção roda por submissão.
 
-**Consultas sem índice de apoio** (todas hoje em tabelas pequenas, sem custo perceptível)
+**Atualização de 30/11/2026:** a análise abaixo foi feita antes da migration 14 (PR #32). Ela criou
+os índices de `Application.jobId`, `Application.currentStageId`, `ApplicationStageHistory.applicationId`,
+`Evaluation.applicationId` e `JobMatch.jobId`. Continuam sem índice próprio só o composto
+`Evaluation(applicationId, type, version)`, `Job(status, publishedAt)` e a varredura de rascunhos,
+todos irrelevantes no volume atual.
+
+**Consultas sem índice de apoio, na análise de 20/11** (todas em tabelas pequenas, sem custo perceptível)
 
 | Consulta (onde roda) | Filtro | Situação | Índice sugerido |
 |---|---|---|---|
@@ -598,9 +620,8 @@ Nada foi medido em carga; o que está aqui vem do plano (`EXPLAIN`) e de leitura
 | Exclusão em cascata de uma vaga | `JobMatch.jobId` | O composto começa por `candidateId`; a consulta só por `candidateId` (listagem) já é atendida | `(jobId)` |
 | Varredura de prazos do teste (`expireOverdueDrafts`) | `CodeDraft` de candidaturas em andamento | Lê todos os rascunhos uma vez por dia e filtra no aplicativo | só se o volume de rascunhos passar de milhares |
 
-Por que não foi criada migration agora: a Sprint 3 é de entrega e documentação; com a base atual os
-índices não mudariam nenhum tempo e cada migration nova carrega risco em produção. Se o volume
-crescer, os seis primeiros são uma única migration de `CREATE INDEX` sem mudança de dado.
+Os índices simples da tabela acima entraram na migration 14, de `CREATE INDEX` sem mudança de dado.
+Os compostos ficaram de fora porque, com a base atual, não mudariam nenhum tempo.
 Em produção convém criar com `CREATE INDEX CONCURRENTLY` para não travar escrita (por isso fora da
 transação do Prisma).
 
@@ -619,9 +640,9 @@ transação do Prisma).
 
 ## 10. Pendências
 
-1. ~~RLS fora das migrations~~ **Resolvida** pela migration que liga o RLS nas tabelas antigas
-   (outra branch). Não precisa de ação aqui além de conferir depois do merge.
-2. **Índices de performance** da seção 9: não criados, por decisão de escopo.
+1. ~~RLS fora das migrations~~ **Resolvida** pela migration 15 (PR #33); o CI confere a cada mudança.
+2. ~~Índices de performance~~ **Resolvida em parte** pela migration 14 (PR #32). Faltam só os
+   compostos da seção 9, sem efeito no volume atual.
 3. **`Session` e `VerificationToken`**: tabelas do Auth.js sem uso (a sessão é JWT). Podem ser
    removidas numa sprint futura, com migration marcada como destrutiva.
 4. O seed não cria e-mails enviados (o sistema não os armazena). A demonstração de e-mail depende de

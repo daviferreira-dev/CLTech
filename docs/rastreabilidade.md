@@ -2,14 +2,14 @@
 
 **Projeto:** Plataforma de Seleção Automatizada e Inteligente de Talentos da 3aq Tecnologia  
 **Instituição:** Faculdade de Tecnologia SENAI Taubaté — Análise e Desenvolvimento de Sistemas  
-**Entrega:** Sprint 3 · **Revisão:** 30/11/2026 · **Versão:** 3.1 — consolidação pós-merge  
-**Base de implementação:** [`main` @ `66fa9eebb2`](https://github.com/daviferreira-dev/CLTech/commit/66fa9eebb2cdfeecc40e2fa924322b2353f8f724) (30/11/2026; PR #39).  
-**Base documental vigente na main:** ERS v2.0 (PR #34), specs versionadas no commit acima e matriz integrada pelo PR #34. ERS v1.1 preservado como fonte histórica.  
+**Entrega:** Sprint 3 · **Revisão:** 30/11/2026 · **Versão:** 3.2 — ERS final v2.1  
+**Base de implementação:** [`main` @ `66fa9eebb2`](https://github.com/daviferreira-dev/CLTech/commit/66fa9eebb2cdfeecc40e2fa924322b2353f8f724) (30/11/2026; PR #39). Os PRs #40 a #43, posteriores, só alteram documentação, então a base de código não muda.  
+**Base documental vigente na main:** [ERS v2.1](https://github.com/daviferreira-dev/CLTech/blob/8d1b6d5/docs/entregas/CLTech%20-%20ERS%20v2.1.pdf) (PR #43), que incorpora a revisão 1.2 da equipe e a figura do DER à v2.0 (PR #34) sem mudar requisitos; registro em `docs/entregas/Sprint3_ERS_mudancas.md`. As referências a "ERS v2.0" nas seções abaixo valem para a v2.1. ERS v1.1 e v2.0 preservados em `docs/entregas/_versoes/` como fonte histórica.  
 **Consolidação:** PRs #32–#39 integrados; diagramas do #38 e evidências do #36 incorporados. O número 3.1 é da matriz, não do ERS. A aprovação de alterações de escopo pelo orientador não é presumida pelo merge.
 
 ## 1. Identificação, escopo e critérios
 
-Esta matriz relaciona requisitos oficiais (RF, RNF, RN), requisitos técnicos (FR, NFR), casos de uso, implementação e evidências de verificação. A seção 5 registra os identificadores técnicos sem os converter em novos RFs oficiais; a seção 5.14 registra alterações integradas pelos PRs #33 e #39. As extensões sem ID formal aparecem como complementos de implementação, não como novos requisitos oficiais. A matriz de integração das unidades curriculares constitui outro entregável.
+Esta matriz relaciona requisitos oficiais (RF, RNF, RN), requisitos técnicos (FR, NFR), casos de uso, implementação e evidências de verificação. A seção 5 registra os identificadores técnicos sem os converter em novos RFs oficiais; a seção 5.14 registra alterações integradas pelos PRs #33 e #39. As extensões sem ID formal aparecem como complementos de implementação, não como novos requisitos oficiais. A matriz de integração das unidades curriculares constitui outro entregável: [`docs/entregas/Sprint3_Matriz_Unidades_Curriculares.md`](entregas/Sprint3_Matriz_Unidades_Curriculares.md).
 
 **Fontes de referência:** [ERS v2.0 PDF](https://github.com/daviferreira-dev/CLTech/blob/66fa9eebb2cdfeecc40e2fa924322b2353f8f724/docs/entregas/CLTech%20-%20ERS%20v2.0.pdf), [ERS v1.1 histórico](https://github.com/daviferreira-dev/CLTech/blob/66fa9eebb2cdfeecc40e2fa924322b2353f8f724/docs/entregas/CLTech%20-%20ERS%20v1.1.pdf), [ERS v2.0 editável](https://github.com/daviferreira-dev/CLTech/blob/66fa9eebb2cdfeecc40e2fa924322b2353f8f724/docs/entregas/CLTech%20-%20ERS%20v2.0.docx), [matriz de 20/10](https://github.com/daviferreira-dev/CLTech/blob/78480f2870/docs/rastreabilidade.md), [especificações](https://github.com/daviferreira-dev/CLTech/tree/66fa9eebb2cdfeecc40e2fa924322b2353f8f724/specs), [divergências](https://github.com/daviferreira-dev/CLTech/blob/66fa9eebb2cdfeecc40e2fa924322b2353f8f724/specs/001-portal-candidatura/ers-divergences.md), [README](https://github.com/daviferreira-dev/CLTech/blob/66fa9eebb2cdfeecc40e2fa924322b2353f8f724/README.md), [linha de base](https://github.com/daviferreira-dev/CLTech/blob/66fa9eebb2cdfeecc40e2fa924322b2353f8f724/docs/entregas/linha-de-base.md).
 
@@ -615,7 +615,7 @@ O registro de mudanças do ERS v2.0 resolve parte da desatualização textual do
 
 - Confirmados os merges #33–#39 e o commit final `66fa9eebb2`, sem PRs abertos na consulta; a alteração concorrente do #34 já está integrada e foi consolidada nesta revisão.
 - Confirmada aprovação do CI final, inclusive RLS, migrations, 443 testes Vitest e 124 E2E; smoke de produção aprovado. Não atribuir a esses resultados medições de outro commit.
-- Conferir o ERS v2.0 binário, aprovações de divergências (especialmente D4) e alinhamento de figuras, dicionário e API às alterações do #39.
+- ERS: o binário da v2.1 foi conferido em 30/11 (texto comparado com a v2.0, sumário regerado no Word, figura do DER incluída na §5.4). Continuam pendentes as aprovações de divergências pelo orientador (especialmente D4 e D11).
 - Preservar as pendências de negócio, desempenho sob carga, disponibilidade, acessibilidade integral, exportação ampliada, retenção, SMTP e Judge0 real até evidência suficiente.
 - Publicar exclusivamente `docs/rastreabilidade.md` após conferir a main imediatamente antes do commit. Não editar ERS, diagramas ou código nesta tarefa.
 
@@ -629,5 +629,6 @@ O registro de mudanças do ERS v2.0 resolve parte da desatualização textual do
 | 30/11/2026 | 2.1 | PR #32: segurança, concorrência, índices, limites, execução de código e CI verde | Base `bcbec20ffa`; revisão documental |
 | 30/11/2026 | 3.0 proposta | Consolidação da v2.1 com PR #34; rastreamento #33–#39, evidências e UML proposto | Revisão local, main ainda no #32; não publicada |
 | 30/11/2026 | 3.1 | Ratificação pós-merge #33–#39; ERS v2.0, UML, novas funcionalidades, CI final 443/124 e smoke | Base `66fa9eebb2`; revisão documental pronta para publicação |
+| 30/11/2026 | 3.2 | Base documental passa ao ERS v2.1 (PR #43); matriz das unidades curriculares integrada em entregável próprio (PR #42) | Base de código `66fa9eebb2` inalterada; PRs #40–#43 só de documentação |
 
 **Manutenção:** atualizar esta matriz quando um requisito, comportamento, teste, evidência ou decisão de escopo mudar; registrar commit de referência e data da evidência. Revalidar o estado da main imediatamente antes de publicar. O ERS segue como fonte de requisitos oficiais; a matriz não substitui autorização de mudança de escopo.

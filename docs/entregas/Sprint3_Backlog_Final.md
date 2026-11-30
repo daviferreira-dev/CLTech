@@ -69,7 +69,7 @@ direto na `main` (sem PR); por isso as specs 001 a 007 aparecem com o commit, n�
 
 Conferido no código em 30/11: reabrir e arquivar vaga (`POST …/reopen`, `POST|DELETE …/archive`), excluir
 rascunho (`DELETE /api/recruiter/jobs/{id}`), remover currículo (`DELETE /api/me/resume`), RLS em todas as
-tabelas, 16 migrations, 44 arquivos de rota, 424 testes (unitários e integração) e 124 e2e no PR #39. A tela do
+tabelas, 16 migrations, 44 arquivos de rota, 424 testes (unitários e integração) e 124 e2e no PR #39; no CI final da `main` (30/11), 443 testes e 124 e2e. A tela do
 candidato mostra `WITHDRAWN`, mas nenhuma ação leva a ele (item da spec 011, abaixo).
 
 ### 1.4 Decisões que fecharam itens do ERS

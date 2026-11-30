@@ -160,7 +160,7 @@ No `.env`: `SMTP_HOST="localhost"`, `SMTP_PORT="1025"`, e qualquer valor em `SMT
 ```powershell
 pnpm lint
 pnpm test:unit      # Vitest, só unidade, sem banco (segundos)
-pnpm test           # unidade + integração (402 testes; exige o banco de teste)
+pnpm test           # unidade + integração (443 testes em 52 arquivos; exige o banco de teste)
 ```
 
 > **Banco de teste separado.** Os testes de integração dão `TRUNCATE` em todas as tabelas antes de cada
