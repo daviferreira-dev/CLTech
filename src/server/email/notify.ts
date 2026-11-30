@@ -15,7 +15,7 @@ interface Person {
   email: string;
 }
 
-export async function notifyApplicationReceived(input: { to: Person; jobTitle: string; company: string; appUrl: string }): Promise<void> {
+export async function notifyApplicationReceived(input: { to: Person; applicationId: string; jobTitle: string; company: string; appUrl: string }): Promise<void> {
   try {
     const resolved = await resolveEmail("APPLICATION_RECEIVED");
     if (!resolved) return;
@@ -28,6 +28,7 @@ export async function notifyApplicationReceived(input: { to: Person; jobTitle: s
         template: resolved,
         appUrl: input.appUrl,
       }),
+      { moment: "APPLICATION_RECEIVED", applicationId: input.applicationId },
     );
   } catch (err) {
     logSafeError("email:APPLICATION_RECEIVED", err);
@@ -36,6 +37,7 @@ export async function notifyApplicationReceived(input: { to: Person; jobTitle: s
 
 export async function notifyStageAdvanced(input: {
   to: Person;
+  applicationId: string;
   jobTitle: string;
   company: string;
   stages: Array<{ type: string; order: number }>;
@@ -63,6 +65,7 @@ export async function notifyStageAdvanced(input: {
         template: resolved,
         appUrl: input.appUrl,
       }),
+      { moment: input.moment, applicationId: input.applicationId },
     );
   } catch (err) {
     logSafeError(`email:${input.moment}`, err);
@@ -72,6 +75,7 @@ export async function notifyStageAdvanced(input: {
 /** Reprovação (REJECTED) ou vaga encerrada com a candidatura ainda em andamento (JOB_CLOSED). */
 export async function notifyApplicationClosed(input: {
   to: Person;
+  applicationId: string;
   jobTitle: string;
   company: string;
   stageType: string;
@@ -98,6 +102,7 @@ export async function notifyApplicationClosed(input: {
         reasonLabel: input.reasonLabel,
         feedback: input.feedback,
       }),
+      { moment: input.moment, applicationId: input.applicationId },
     );
   } catch (err) {
     logSafeError(`email:${input.moment}`, err);

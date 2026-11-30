@@ -2,7 +2,7 @@
 // Vaga publicada trava tecnologias/requisitos/etapas (FR-041, D7 da Sprint 1).
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { Errors, ApiError } from "@/lib/errors";
+import { Errors, ApiError, logSafeError } from "@/lib/errors";
 import { recomputeJobMatchesForJob } from "@/server/matching/recompute";
 import type { CreateJobInput, UpdateJobInput, SetStagesInput, StageEmailInput } from "@/lib/validation/jobs";
 import { codeTestConfigSchema } from "@/lib/validation/challenges";
@@ -278,7 +278,7 @@ export async function publishJob(jobId: string): Promise<RecruiterJobView> {
   await prisma.job.update({ where: { id: jobId }, data: { status: "PUBLISHED", publishedAt: new Date() } });
 
   // Gatilho 3 (FR-034): cria o JobMatch inicial para candidatos elegíveis. Fire-and-forget.
-  keepAlive(recomputeJobMatchesForJob(jobId).catch(() => {}));
+  keepAlive(recomputeJobMatchesForJob(jobId).catch((err) => logSafeError("matching:recompute", err)));
 
   return toView(jobId);
 }
@@ -304,6 +304,7 @@ export async function closeJob(jobId: string, decidedByUserId: string): Promise<
     keepAlive(
       notifyApplicationClosed({
         to: straggler.candidate.user,
+        applicationId: straggler.id,
         jobTitle: job.title,
         company: job.company,
         stageType: straggler.currentStage.type,

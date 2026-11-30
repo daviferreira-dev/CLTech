@@ -4,6 +4,7 @@ import { requirePageRole, CANDIDATE_ROLES, currentPath, safeInternalPath, type P
 import { PageContainer } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ProfileForm } from "./ProfileForm";
+import { linkedinEnabled } from "@/server/auth/oauth-email";
 import { PrivacyCard } from "./PrivacyCard";
 import { textLinkClasses } from "@/components/ui";
 
@@ -28,13 +29,13 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         next={safeInternalPath(params.next)}
         resumeParse={currentResume ? { resumeId: currentResume.id, parseStatus: currentResume.parseStatus } : null}
         returningFrom={params.conectar === "GITHUB" || params.conectar === "LINKEDIN" ? params.conectar : null}
-        linkedInEnabled={Boolean(process.env.LINKEDIN_ID && process.env.LINKEDIN_SECRET)}
+        linkedInEnabled={linkedinEnabled()}
       />
       <div className="mt-6">
         <PrivacyCard />
       </div>
       <p className="mt-6 text-body text-fg-muted">
-        <Link href="/perfil/senha" className={textLinkClasses}>
+        <Link href="/perfil/senha" className={`${textLinkClasses} inline-flex min-h-6 items-center`}>
           Trocar senha
         </Link>
       </p>

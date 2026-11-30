@@ -5,8 +5,21 @@ import type { Account, Profile } from "next-auth";
 
 type GitHubEmail = { email: string; primary: boolean; verified: boolean };
 
+/** LinkedIn exige aprovação externa do produto OIDC (R2): sem as duas credenciais o provedor não existe. */
+export function linkedinEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return Boolean(env.LINKEDIN_ID && env.LINKEDIN_SECRET);
+}
+
+/** Callback signIn: login por senha (Credentials) passa; OAuth só com e-mail verificado. */
+export async function signInAllowed(account: Pick<Account, "type" | "provider" | "access_token">, profile?: Profile): Promise<boolean> {
+  if (account.type === "credentials") return true;
+  return oauthEmailVerified(account, profile);
+}
+
+// Default fechado: provedor OAuth sem verificador aqui é recusado, para que um provedor novo
+// com allowDangerousEmailAccountLinking não vincule contas por e-mail sem checagem.
 export async function oauthEmailVerified(account: Pick<Account, "provider" | "access_token">, profile?: Profile): Promise<boolean> {
-  if (account.provider !== "github" && account.provider !== "linkedin") return true;
+  if (account.provider !== "github" && account.provider !== "linkedin") return false;
   const email = profile?.email?.toLowerCase();
   if (!email) return false;
   // O id_token do LinkedIn manda `email_verified` como string ("true"), não booleano.

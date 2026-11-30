@@ -35,12 +35,12 @@ model User {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
-  accounts       Account[]
-  sessions       Session[]
-  candidate      Candidate?
-  jobsCreated    Job[]                     @relation("JobCreatedBy")
-  stageDecisions ApplicationStageHistory[] @relation("StageDecidedBy")
-  passwordResets PasswordResetToken[]
+  accounts             Account[]
+  sessions             Session[]
+  candidate            Candidate?
+  jobsCreated          Job[]                     @relation("JobCreatedBy")
+  stageDecisions       ApplicationStageHistory[] @relation("StageDecidedBy")
+  passwordResets       PasswordResetToken[]
   interviewEvaluations InterviewEvaluation[]
 
   @@map("User")
@@ -64,6 +64,7 @@ model Account {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
+  @@index([userId])
   @@map("Account")
 }
 
@@ -76,6 +77,7 @@ model Session {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
   @@map("Session")
 }
 
@@ -94,18 +96,20 @@ model VerificationToken {
 
 /// 🟢 Dados pessoais/profissionais de quem se candidata. 1:1 com User.
 model Candidate {
-  id           String   @id @default(uuid())
-  userId       String   @unique
-  phone        String? // cifrado AES-256-GCM (R4) — ver src/server/crypto.ts
-  city         String?
-  state        String?
+  id               String    @id @default(uuid())
+  userId           String    @unique
+  phone            String? // cifrado AES-256-GCM (R4) — ver src/server/crypto.ts
+  city             String?
+  state            String?
   // Perfil profissional (spec 007, FR-701) — digitado ou pré-preenchido pelo currículo.
-  headline     String? // título, ex.: "Dev Backend Pleno"
-  summary      String?
-  technologies String[] @default([]) // entram no match junto com o texto do currículo (FR-708)
-  softSkills   String[] @default([])
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  headline         String? // título, ex.: "Dev Backend Pleno"
+  summary          String?
+  technologies     String[]  @default([]) // entram no match junto com o texto do currículo (FR-708)
+  softSkills       String[]  @default([])
+  // Trava "uma execução de teste de código por vez" (code-test/session.ts, FR-207).
+  codeRunStartedAt DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   externalAccounts ExternalAccount[]
@@ -280,6 +284,9 @@ model Resume {
   candidate    Candidate     @relation(fields: [candidateId], references: [id], onDelete: Cascade)
   applications Application[]
 
+  @@index([candidateId])
+  // Índice parcial único fora do schema (migration 20261119000000_indices_e_unicidade): um só
+  // currículo vigente por candidato. Se um `migrate dev` gerar DROP INDEX "Resume_current_key", remova a linha.
   @@map("Resume")
 }
 
@@ -370,11 +377,11 @@ model ProcessStage {
   emailSubject    String?
   emailBody       String?
 
-  job            Job                       @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  emailTemplate  EmailTemplate?            @relation(fields: [emailTemplateId], references: [id], onDelete: Restrict)
-  applicationsAt Application[]
-  stageHistoryAt ApplicationStageHistory[]
-  codeDrafts     CodeDraft[]
+  job                  Job                       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  emailTemplate        EmailTemplate?            @relation(fields: [emailTemplateId], references: [id], onDelete: Restrict)
+  applicationsAt       Application[]
+  stageHistoryAt       ApplicationStageHistory[]
+  codeDrafts           CodeDraft[]
   interviewEvaluations InterviewEvaluation[]
 
   @@unique([jobId, order])
@@ -445,32 +452,35 @@ enum MatchScoreStatus {
 /// 🟢 Entidade central: inscrição de um candidato em uma vaga.
 /// Restrição crítica: único por (candidateId, jobId) — garante FR-022/SC-003 no banco.
 model Application {
-  id               String            @id @default(uuid())
-  candidateId      String
-  jobId            String
-  resumeId         String
-  currentStageId   String
-  status           ApplicationStatus @default(IN_PROGRESS)
-  matchScore       Int?
-  matchScoreStatus MatchScoreStatus  @default(NOT_CALCULATED)
-  appliedAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  id                String            @id @default(uuid())
+  candidateId       String
+  jobId             String
+  resumeId          String
+  currentStageId    String
+  status            ApplicationStatus @default(IN_PROGRESS)
+  matchScore        Int?
+  matchScoreStatus  MatchScoreStatus  @default(NOT_CALCULATED)
+  appliedAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
   // Spec 009: por que foi reprovada (interno, alimenta indicadores) e o retorno escrito pelo
   // recrutador para o candidato (vai no e-mail; cifrado como os outros textos livres).
   rejectionReason   RejectionReason?
   rejectionFeedback String?
 
-  candidate       Candidate                 @relation(fields: [candidateId], references: [id], onDelete: Cascade)
-  job             Job                       @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  resume          Resume                    @relation(fields: [resumeId], references: [id])
-  currentStage    ProcessStage              @relation(fields: [currentStageId], references: [id])
-  stageHistory    ApplicationStageHistory[]
-  evaluations     Evaluation[]
-  codeSubmissions CodeSubmission[]
-  codeDrafts      CodeDraft[]
+  candidate            Candidate                 @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  job                  Job                       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  resume               Resume                    @relation(fields: [resumeId], references: [id])
+  currentStage         ProcessStage              @relation(fields: [currentStageId], references: [id])
+  stageHistory         ApplicationStageHistory[]
+  evaluations          Evaluation[]
+  codeSubmissions      CodeSubmission[]
+  codeDrafts           CodeDraft[]
   interviewEvaluations InterviewEvaluation[]
 
   @@unique([candidateId, jobId])
+  @@index([jobId])
+  @@index([resumeId])
+  @@index([currentStageId])
   @@map("Application")
 }
 
@@ -533,6 +543,11 @@ model ApplicationStageHistory {
   stage       ProcessStage @relation(fields: [stageId], references: [id])
   decidedBy   User?        @relation("StageDecidedBy", fields: [decidedByUserId], references: [id])
 
+  @@index([applicationId])
+  @@index([stageId])
+  // Índice parcial único fora do schema (o Prisma 6 não descreve WHERE), criado na migration
+  // 20261119000000_indices_e_unicidade: uma só etapa aberta (exitedAt nulo) por candidatura.
+  // Se um `migrate dev` futuro gerar DROP INDEX "ApplicationStageHistory_open_key", remova a linha.
   @@map("ApplicationStageHistory")
 }
 
@@ -551,6 +566,7 @@ model JobMatch {
   job       Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
 
   @@unique([candidateId, jobId])
+  @@index([jobId])
   @@map("JobMatch")
 }
 
@@ -621,6 +637,7 @@ model Evaluation {
   application     Application      @relation(fields: [applicationId], references: [id], onDelete: Cascade)
   codeSubmissions CodeSubmission[]
 
+  @@index([applicationId])
   @@map("Evaluation")
 }
 

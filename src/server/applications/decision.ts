@@ -17,6 +17,8 @@ export interface DecisionResult {
   status: "IN_PROGRESS" | "APPROVED" | "REJECTED" | "WITHDRAWN";
 }
 
+const closedConflict = () => Errors.conflict("APPLICATION_CLOSED", "Esta candidatura já foi decidida.");
+
 export async function recordDecision(
   applicationId: string,
   decidedByUserId: string,
@@ -34,9 +36,11 @@ export async function recordDecision(
     },
   });
   if (!application) throw Errors.notFound("Candidatura", true);
-  if (application.status !== "IN_PROGRESS") {
-    throw Errors.conflict("APPLICATION_CLOSED", "Esta candidatura já foi decidida.");
-  }
+  if (application.status !== "IN_PROGRESS") throw closedConflict();
+  // A leitura acima é só para montar a resposta e os e-mails. Cada gravação abaixo exige que a
+  // candidatura ainda esteja em andamento NA MESMA etapa lida: duas decisões simultâneas não
+  // gravam as duas (nem mandam dois e-mails); a segunda recebe APPLICATION_CLOSED.
+  const stillOpen = { id: applicationId, status: "IN_PROGRESS" as const, currentStageId: application.currentStageId };
 
   const now = new Date();
   const job = application.job;
@@ -48,19 +52,21 @@ export async function recordDecision(
 
   if (decision === "REJECT") {
     const feedback = rejection?.feedback?.trim() || null;
-    await prisma.$transaction([
-      prisma.application.update({
-        where: { id: applicationId },
+    await prisma.$transaction(async (tx) => {
+      const claimed = await tx.application.updateMany({
+        where: stillOpen,
         data: { status: "REJECTED", rejectionReason: rejection?.reason ?? null, rejectionFeedback: encryptOrNull(feedback) },
-      }),
-      prisma.applicationStageHistory.updateMany({
+      });
+      if (claimed.count !== 1) throw closedConflict();
+      await tx.applicationStageHistory.updateMany({
         where: { applicationId, stageId: application.currentStageId, exitedAt: null },
         data: { exitedAt: now, decidedByUserId },
-      }),
-    ]);
+      });
+    });
     keepAlive(
       notifyApplicationClosed({
         to,
+        applicationId,
         jobTitle: job.title,
         company: job.company,
         stageType: application.currentStage.type,
@@ -94,7 +100,8 @@ export async function recordDecision(
         throw Errors.conflict("JOB_CLOSED", "Esta vaga já foi encerrada com todas as posições preenchidas.");
       }
 
-      await tx.application.update({ where: { id: applicationId }, data: { status: "APPROVED" } });
+      const claimed = await tx.application.updateMany({ where: stillOpen, data: { status: "APPROVED" } });
+      if (claimed.count !== 1) throw closedConflict();
       await tx.applicationStageHistory.updateMany({
         where: { applicationId, stageId: application.currentStageId, exitedAt: null },
         data: { exitedAt: now, decidedByUserId },
@@ -114,6 +121,7 @@ export async function recordDecision(
     keepAlive(
       notifyStageAdvanced({
         to,
+        applicationId,
         jobTitle: job.title,
         company: job.company,
         stages: job.stages,
@@ -132,6 +140,7 @@ export async function recordDecision(
       keepAlive(
         notifyApplicationClosed({
           to: other.candidate.user,
+          applicationId: other.id,
           jobTitle: job.title,
           company: job.company,
           stageType: other.currentStage.type,
@@ -153,13 +162,14 @@ export async function recordDecision(
   }
   const scheduled = needsMeeting ? meeting : undefined;
 
-  await prisma.$transaction([
-    prisma.applicationStageHistory.updateMany({
+  await prisma.$transaction(async (tx) => {
+    const claimed = await tx.application.updateMany({ where: stillOpen, data: { currentStageId: nextStage.id } });
+    if (claimed.count !== 1) throw closedConflict();
+    await tx.applicationStageHistory.updateMany({
       where: { applicationId, stageId: application.currentStageId, exitedAt: null },
       data: { exitedAt: now, decidedByUserId },
-    }),
-    prisma.application.update({ where: { id: applicationId }, data: { currentStageId: nextStage.id } }),
-    prisma.applicationStageHistory.create({
+    });
+    await tx.applicationStageHistory.create({
       data: {
         applicationId,
         stageId: nextStage.id,
@@ -167,11 +177,12 @@ export async function recordDecision(
         meetingAt: scheduled ? new Date(scheduled.scheduledAt) : null,
         meetingUrl: scheduled?.url ?? null,
       },
-    }),
-  ]);
+    });
+  });
   keepAlive(
     notifyStageAdvanced({
       to,
+      applicationId,
       jobTitle: job.title,
       company: job.company,
       stages: job.stages,

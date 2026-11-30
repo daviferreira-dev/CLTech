@@ -107,6 +107,7 @@ export async function applyToJob(userId: string, jobId: string): Promise<ApplyRe
     keepAlive(
       notifyApplicationReceived({
         to: candidate.user,
+        applicationId: application.id,
         jobTitle: job.title,
         company: job.company,
         appUrl: process.env.NEXTAUTH_URL ?? "http://localhost:3000",

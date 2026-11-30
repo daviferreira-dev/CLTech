@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const send = vi.fn();
-vi.mock("nodemailer", () => ({ default: { createTransport: () => ({ sendMail: send }) } }));
+const createTransport = vi.fn((_options: Record<string, unknown>) => ({ sendMail: send }));
+vi.mock("nodemailer", () => ({ default: { createTransport: (options: Record<string, unknown>) => createTransport(options) } }));
 
 const msg = { to: "a@b.c", subject: "s", html: "<p>x</p>", text: "x" };
 
@@ -59,5 +60,22 @@ describe("sendMail com nova tentativa", () => {
     await sendMail(msg);
     expect(send).toHaveBeenCalledTimes(1);
     expect(console.error).toHaveBeenCalledTimes(1);
+  });
+
+  it("usa pool de no máximo 2 conexões SMTP", async () => {
+    send.mockResolvedValue({});
+    const { sendMail } = await load();
+    await sendMail(msg);
+    expect(createTransport.mock.calls.at(-1)![0]).toMatchObject({ pool: true, maxConnections: 2 });
+  });
+
+  it("o log de falha diz o momento e a candidatura, sem o e-mail do destinatário", async () => {
+    send.mockRejectedValue(Object.assign(new Error("auth"), { responseCode: 535 }));
+    const { sendMail } = await load();
+    await sendMail(msg, { moment: "REJECTED", applicationId: "app-123" });
+    const logged = String((console.error as any).mock.calls[0][0]);
+    expect(logged).toContain("moment=REJECTED");
+    expect(logged).toContain("applicationId=app-123");
+    expect(logged).not.toContain("a@b.c");
   });
 });

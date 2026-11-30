@@ -136,4 +136,10 @@ describe("conectar contas externas exige OAuth", () => {
     expect(await prisma.githubProfile.findUnique({ where: { candidateId } })).toBeNull();
     await expect(retrySync(userId, "GITHUB")).rejects.toMatchObject({ status: 404 });
   });
+
+  it("limite de uso: a 6ª sincronização em 15 minutos responde 429", async () => {
+    const { userId } = await candidate();
+    for (let i = 0; i < 5; i++) await expect(retrySync(userId, "GITHUB")).rejects.toMatchObject({ status: 404 });
+    await expect(retrySync(userId, "GITHUB")).rejects.toMatchObject({ status: 429, code: "RATE_LIMITED" });
+  });
 });
