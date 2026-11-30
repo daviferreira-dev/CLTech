@@ -63,7 +63,7 @@ Arquivos em [`entregas/`](entregas/), por sprint.
 
 | Entregável | Arquivo |
 |---|---|
-| ERS versão final | [`CLTech - ERS v2.0.docx`](entregas/CLTech%20-%20ERS%20v2.0.docx) · [`CLTech - ERS v2.0.pdf`](entregas/CLTech%20-%20ERS%20v2.0.pdf) |
+| ERS versão final | [`CLTech - ERS v2.1.docx`](entregas/CLTech%20-%20ERS%20v2.1.docx) · [`CLTech - ERS v2.1.pdf`](entregas/CLTech%20-%20ERS%20v2.1.pdf) (versões anteriores em `entregas/_versoes/`) |
 | Linha de base do tempo de contratação (spec 010) | [`linha-de-base.md`](entregas/linha-de-base.md) |
 | Mudanças do ERS | [`Sprint3_ERS_mudancas.md`](entregas/Sprint3_ERS_mudancas.md) |
 | Guia de apresentação | [`Sprint3_Guia_Apresentacao.md`](entregas/Sprint3_Guia_Apresentacao.md) |

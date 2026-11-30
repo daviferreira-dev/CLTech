@@ -24,7 +24,7 @@ Quando o plano mudou, a coluna "Mudança em relação à Sprint 1" registra a mu
 
 | Unidade curricular | Aplicação principal no CLTech | Situação |
 |---|---|---|
-| Engenharia de Software | ERS v2.0, especificações por funcionalidade, rastreabilidade, testes e CI | Aplicada |
+| Engenharia de Software | ERS v2.1, especificações por funcionalidade, rastreabilidade, testes e CI | Aplicada |
 | Banco de Dados | Modelo relacional no Postgres, 16 migrations, RLS, índices, criptografia de dados pessoais | Aplicada |
 | Linguagem de Programação | TypeScript de ponta a ponta; código do candidato executado em 6 linguagens | Aplicada, com mudança (sem Python) |
 | Desenvolvimento Back-End | API REST no Next.js, autenticação por perfil, OAuth, e-mail, correção de código | Aplicada |
@@ -41,7 +41,7 @@ Quando o plano mudou, a coluna "Mudança em relação à Sprint 1" registra a mu
 
 | Conteúdo da disciplina | O que foi aplicado | Onde está | Evidência |
 |---|---|---|---|
-| Especificação de requisitos | ERS com RF, RNF e RN. A versão 2.0 registra o que mudou desde a 1.1 | `docs/entregas/CLTech - ERS v2.0.pdf`, `docs/entregas/Sprint3_ERS_mudancas.md` | PR #34 |
+| Especificação de requisitos | ERS com RF, RNF e RN. As versões 2.0 e 2.1 registram o que mudou desde a 1.1 | `docs/entregas/CLTech - ERS v2.1.pdf`, `docs/entregas/Sprint3_ERS_mudancas.md` | PR #34 |
 | Gestão de escopo | Backlog final com prioridade e o que ficou fora; limitações declaradas | `docs/entregas/Sprint3_Backlog_Final.md`, `docs/entregas/Sprint3_Limitacoes_e_Evolucao.md` | PR #34 |
 | Especificação por funcionalidade | Uma spec, um plano e uma lista de tarefas por funcionalidade (001 a 012) | `specs/` | Pastas versionadas na `main` |
 | Rastreabilidade | Requisito → código → teste | `docs/rastreabilidade.md` | PR #34 e esta matriz |
@@ -181,4 +181,4 @@ Quando o plano mudou, a coluna "Mudança em relação à Sprint 1" registra a mu
 | Controle de acesso por campo | RLS por tabela e criptografia dos campos pessoais | Mesmo objetivo com o recurso nativo do Postgres |
 | Arrastar blocos no construtor | Botões de mover, acessíveis pelo teclado | Acessibilidade (WCAG A) |
 
-Essas mudanças estão registradas no ERS v2.0 e em `docs/entregas/Sprint2_Dificuldades_Decisoes.md`. A aprovação delas pelo orientador não está presumida.
+Essas mudanças estão registradas no ERS v2.1 e em `docs/entregas/Sprint2_Dificuldades_Decisoes.md`. A aprovação delas pelo orientador não está presumida.
