@@ -233,7 +233,10 @@ export function CandidatesForJobList({ jobId, enteredAtById }: { jobId: string; 
       {selectable.length > 0 && (
         <div className="mb-3 flex flex-col gap-3 rounded-card border border-line bg-surface p-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <label className="flex items-center gap-2 text-body text-fg">
-            <input type="checkbox" checked={allSelected} onChange={toggleAll} className="h-4 w-4 accent-action" />
+            {/* p-1 com -m-1: alvo de 24px sem mudar o desenho, como nas linhas abaixo. */}
+            <span className="-m-1 shrink-0 p-1">
+              <input type="checkbox" checked={allSelected} onChange={toggleAll} className="block h-4 w-4 accent-action" />
+            </span>
             Selecionar todos em andamento
             {selectedVisible.length > 0 && <span className="text-fg-muted">· {selectedVisible.length} selecionado{selectedVisible.length === 1 ? "" : "s"}</span>}
           </label>
@@ -263,14 +266,17 @@ export function CandidatesForJobList({ jobId, enteredAtById }: { jobId: string; 
               <Card as="li" key={item.id} className="relative flex flex-col transition-colors hover:border-action/40 gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                 <div className="flex min-w-0 items-start gap-3">
                   {item.status === "IN_PROGRESS" && (
-                    // z-10: acima do link que cobre o cartão inteiro (after:inset-0).
-                    <input
-                      type="checkbox"
-                      checked={selected.has(item.id)}
-                      onChange={() => toggle(item.id)}
-                      aria-label={`Selecionar ${item.candidateName}`}
-                      className="relative z-10 mt-1.5 h-4 w-4 shrink-0 accent-action"
-                    />
+                    // z-10: acima do link que cobre o cartão inteiro (after:inset-0). O label com
+                    // p-1 dá ao checkbox de 16px um alvo de 24px (WCAG 2.5.8) sem mudar o desenho.
+                    <label className="relative z-10 -m-1 mt-0.5 shrink-0 cursor-pointer p-1">
+                      <input
+                        type="checkbox"
+                        checked={selected.has(item.id)}
+                        onChange={() => toggle(item.id)}
+                        aria-label={`Selecionar ${item.candidateName}`}
+                        className="block h-4 w-4 accent-action"
+                      />
+                    </label>
                   )}
                   <div className="min-w-0 space-y-1">
                     <Link

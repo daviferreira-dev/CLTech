@@ -27,6 +27,7 @@ export function FileDropzone({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  const labelId = useId();
   const hintId = useId();
   const errorId = useId();
 
@@ -40,6 +41,7 @@ export function FileDropzone({
         role="button"
         tabIndex={disabled ? -1 : 0}
         aria-disabled={disabled || busy || undefined}
+        aria-labelledby={labelId}
         aria-describedby={[hintId, error ? errorId : null].filter(Boolean).join(" ")}
         onClick={() => !disabled && !busy && inputRef.current?.click()}
         onKeyDown={(e) => {
@@ -69,7 +71,7 @@ export function FileDropzone({
         <span aria-hidden="true" className="text-h2 text-fg-subtle">
           ⇪
         </span>
-        <span className="text-body font-medium text-fg">{busy ? "Enviando…" : label}</span>
+        <span id={labelId} className="text-body font-medium text-fg">{busy ? "Enviando…" : label}</span>
         <span id={hintId} className="text-label font-normal text-fg-muted">
           {hint}
         </span>

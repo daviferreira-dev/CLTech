@@ -1,13 +1,13 @@
 # ai — Serviço de inteligência da CLTech
 
-Serviço **Python + FastAPI** responsável pelos dois motores de IA do produto: a triagem de
-currículos e a correção automática dos testes de código.
+Planejado na Sprint 1 como serviço **Python + FastAPI** para os dois motores de IA do produto:
+a triagem de currículos e a correção automática dos testes de código.
 
-> **Estado:** reservado. O código de triagem **não** entra aqui na Sprint 2 — ver
-> [D11](../../specs/001-portal-candidatura/ers-divergences.md#d11): a implementação real
-> vive em `src/server/matching/` (TypeScript, inline no Next.js). Esta pasta segue
-> reservada para a correção de código da Sprint 3, e para uma eventual migração futura da
-> triagem se houver motivo técnico (não há um hoje).
+> **Estado:** só documentação, **sem código**. Os dois motores rodam em TypeScript, dentro do
+> Next.js — ver [D11](../../specs/001-portal-candidatura/ers-divergences.md#d11):
+> a triagem em `src/server/matching/` e a correção em `src/server/code-test/`, que executa o
+> código do candidato no Judge0 ([`services/sandbox`](../sandbox/README.md)). A pasta fica como
+> registro da arquitetura e para uma eventual migração, se houver motivo técnico (não há um hoje).
 
 ## Os dois motores
 
@@ -44,13 +44,13 @@ conformidade:
 competências são operações de milissegundos. Não há treinamento pesado — o que o cronograma
 chama de "treinamento do modelo" é a calibração dos pesos de cada competência exigida.
 
-### Módulo de avaliação e feedback — Sprint 3 (RF05, RF06, RNF06)
+### Módulo de avaliação e feedback — implementado inline no Next.js + Judge0 (RF05, RF06, RNF06)
 
 Recebe a submissão de código do candidato, executa contra os casos de teste e produz o
 relatório de desempenho.
 
-**A execução acontece em sandbox isolado**, nunca no processo deste serviço. O Princípio IV
-da constituição é inegociável:
+**A execução acontece em sandbox isolado** (o Judge0, numa VM à parte), nunca no processo do
+app. O Princípio IV da constituição é inegociável:
 
 - sem acesso à rede
 - sem acesso ao sistema de arquivos do host
@@ -61,7 +61,7 @@ da constituição é inegociável:
 O relatório fica pronto em até 5 minutos após a submissão (RNF03), então o processamento é
 assíncrono — o candidato não espera na requisição.
 
-## Estrutura prevista
+## Estrutura prevista (não implementada)
 
 ```text
 ai/
@@ -73,7 +73,7 @@ ai/
 └── requirements.txt
 ```
 
-## Como rodar
+## Como rodar (se um dia for implementado)
 
 ```bash
 python -m venv .venv
