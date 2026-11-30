@@ -30,6 +30,10 @@ Imagens: diagramas em `docs/diagramas/*.png`; capturas de tela em
 > **O CLTech faz a parte repetitiva da seleção (ler currículo e corrigir teste de código) do mesmo
 > jeito para todos os candidatos, e deixa a decisão com uma pessoa.**
 
+> **Limite da avaliação da Sprint 3: 10 minutos no total** (rubrica `Rubrica_Sprint3_PI_II.docx`). Na
+> versão do Canva, são cerca de **6 minutos de slides e 3 a 4 de demonstração** (seção 3.0). Os números
+> abaixo são do roteiro original de 13 slides.
+
 - **Fala**: 8 a 10 minutos (13 slides, menos de 1 minuto cada).
 - **Demonstração**: 3 a 5 minutos (seção 3).
 - **Perguntas**: o resto do tempo (seção 4).
@@ -174,6 +178,32 @@ Nunca corte o slide 7 (a nota não decide) nem o 11 (limitações).
 ---
 
 ## 3. Roteiro da demonstração (3 a 5 minutos)
+
+### 3.0 Versão curta para a banca (3 min 30 s)
+
+O critério 1 da rubrica (peso 2,0) pede o fluxo principal **e** os fluxos alternativos e de exceção, sem
+travar e com dados consistentes. Use o ambiente local com o seed, num banco limpo (veja "Onde fazer").
+Deixe duas janelas abertas antes de começar: uma normal com o candidato e uma anônima com o recrutador.
+
+**Candidato** (`candidato.demo@example.com`, 1 min 30 s)
+
+1. Em `/vagas`, digitar uma tecnologia na busca e abrir "Engenheiro(a) de Software Sênior".
+2. Mostrar o percentual de compatibilidade e as tecnologias encontradas e ausentes.
+3. Candidatar-se e abrir "Minhas candidaturas": a etapa atual aparece na trilha.
+4. **Exceção:** voltar à vaga e tentar de novo. O sistema não deixa se inscrever duas vezes e mostra o status (RF03-A2, RN007).
+5. **Exceção:** no perfil, enviar `tests/e2e/fixtures/cv-invalido.txt` como currículo. Aparece a mensagem de erro e nada é salvo (RF02-A3).
+
+**Recrutador** (`recrutador@3aq.dev`, 2 min)
+
+1. `/recrutamento`: gargalo, "Do anúncio à proposta" contra os 45 dias e candidatos parados. Avise que são dados de demonstração.
+2. Abrir a candidatura da Carla (Frontend React Pleno): relatório do teste de código caso a caso. A nota não pode ser editada (RN003).
+3. **Exceção:** reprovar um candidato em andamento sem escolher o motivo. O sistema bloqueia e pede o motivo; com o motivo, a reprovação é registrada (spec 009).
+4. **Exceção:** abrir a vaga em rascunho "Analista de QA Pleno", apagar as tecnologias e tentar publicar. O sistema bloqueia e destaca o campo (RF04-A1, RN002).
+
+Se sobrar tempo, mostre o e-mail "candidatura recebida" no Mailpit (`http://localhost:8025`). Se faltar
+tempo, corte o passo 2 do candidato.
+
+As seções abaixo têm o roteiro longo, para a Mostra aberta ao público.
 
 ### Onde fazer
 

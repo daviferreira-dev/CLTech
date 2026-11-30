@@ -74,6 +74,7 @@ Arquivos em [`entregas/`](entregas/), por sprint.
 | Participação individual | [`Sprint3_Participacao_Individual.md`](entregas/Sprint3_Participacao_Individual.md) |
 | Rastreabilidade | [`rastreabilidade.md`](rastreabilidade.md) |
 | Matriz das unidades curriculares | [`Sprint3_Matriz_Unidades_Curriculares.md`](entregas/Sprint3_Matriz_Unidades_Curriculares.md) |
+| Pendências da Sprint 2 e como foram resolvidas | [`Sprint3_Pendencias_Sprint2.md`](entregas/Sprint3_Pendencias_Sprint2.md) |
 | Evidências de teste (logs, medições, capturas de tela) | [`evidencias-sprint3/`](entregas/evidencias-sprint3/) |
 | Documentação da API | [`api.md`](api.md) |
 | Manual de instalação, implantação e execução | [`manual-execucao.md`](manual-execucao.md) |
