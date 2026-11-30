@@ -123,7 +123,7 @@ function SortButton({ label, active, dir, onClick }: { label: string; active: bo
     <button
       type="button"
       onClick={onClick}
-      className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-sm text-label font-semibold text-fg-muted hover:text-fg", focusRing)}
+      className={cn("inline-flex min-h-6 items-center gap-1 whitespace-nowrap rounded-sm text-label font-semibold text-fg-muted hover:text-fg", focusRing)}
     >
       {label}
       <Icon name="chevronDown" className={cn("h-3 w-3 transition-transform", active && dir === "asc" && "rotate-180", !active && "opacity-30")} />
