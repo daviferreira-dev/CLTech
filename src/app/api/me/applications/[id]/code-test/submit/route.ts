@@ -4,6 +4,10 @@ import { submitChallenge } from "@/server/code-test/session";
 import { saveDraftSchema } from "@/lib/validation/challenges";
 import { toErrorResponse, Errors } from "@/lib/errors";
 
+// Corrige código (correção em segundo plano via keepAlive, que vive até o fim da função):
+// 300s é o teto do plano Hobby com Fluid compute.
+export const maxDuration = 300;
+
 // Submissão final, única (US2.8–2.9).
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

@@ -20,8 +20,9 @@ import Credentials from "next-auth/providers/credentials";
 import GitHub from "next-auth/providers/github";
 import LinkedIn from "next-auth/providers/linkedin";
 import { TooManyAttempts, authorizeCredentials } from "@/server/auth/credentials";
-import { oauthEmailVerified } from "@/server/auth/oauth-email";
+import { linkedinEnabled, signInAllowed } from "@/server/auth/oauth-email";
 import { clientIp } from "@/server/auth/rate-limit";
+import { logSafeError } from "@/lib/errors";
 import { recordOAuthIdentity } from "@/server/candidates/external-accounts";
 
 const providers: NextAuthConfig["providers"] = [
@@ -56,7 +57,7 @@ const providers: NextAuthConfig["providers"] = [
 
 // LinkedIn exige aprovação externa do produto OIDC (R2) — desligado sem quebrar
 // o resto quando as credenciais não estão configuradas.
-if (process.env.LINKEDIN_ID && process.env.LINKEDIN_SECRET) {
+if (linkedinEnabled()) {
   providers.push(
     LinkedIn({
       clientId: process.env.LINKEDIN_ID,
@@ -88,7 +89,7 @@ export const authConfig: NextAuthConfig = {
     // em vez de criar uma segunda (`allowDangerousEmailAccountLinking`). O Auth.js chama
     // este callback antes de vincular, então aqui se exige o e-mail verificado (A1).
     async signIn({ account, profile }) {
-      if (!account || (await oauthEmailVerified(account, profile))) return true;
+      if (!account || (await signInAllowed(account, profile))) return true;
       return "/entrar?error=EmailNotVerified";
     },
     // Estratégia "jwt": o papel precisa ser carregado no token no login e
@@ -106,7 +107,7 @@ export const authConfig: NextAuthConfig = {
       // logado): guarda o nome verificado pelo provedor para "Conecte suas contas".
       if (user?.id && account && (account.type === "oauth" || account.type === "oidc")) {
         const name = (profile?.name as string | null | undefined) ?? (profile?.login as string | undefined);
-        await recordOAuthIdentity(user.id, account.provider, name).catch(() => {});
+        await recordOAuthIdentity(user.id, account.provider, name).catch((err) => logSafeError("auth:oauth-identity", err));
         // GitHub manda `avatar_url`; LinkedIn OIDC, `picture`. O token leva a foto gravada.
         token.picture = await syncOAuthAvatar(user.id, profile?.avatar_url ?? profile?.picture).catch(() => token.picture);
       }
