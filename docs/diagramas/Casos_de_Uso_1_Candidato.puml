@@ -33,7 +33,9 @@ rectangle CLTech {
   usecase "Ler e Triar Currículos" as Triar
   usecase "Calcular Percentual de Match" as Match
   usecase "Corrigir Teste e Gerar Relatório" as Corrigir
-  usecase "Enviar Feedback ao Candidato" as Feedback
+  usecase "Executar Testes Visíveis" as Testar
+  usecase "Recuperar e Alterar Senha" as Senha
+  usecase "Receber E-mails do Processo" as Email
 }
 
 Candidato --> Cad
@@ -47,12 +49,15 @@ Candidato --> Acomp
 Candidato --> Teste
 Candidato --> Export
 Candidato --> Excluir
+Candidato --> Senha
+Candidato --> Email
 
 Triar <-- IA
 Match <-- IA
 Corrigir <-- IA
-Feedback <-- IA
+Email <-- IA
 
+Testar ..> Teste : <<extend>>
 OAuth ..> Login : <<extend>>
 OAuth ..> Cad : <<extend>>
 CV ..> Perfil : <<extend>>
@@ -65,10 +70,16 @@ Cand ..> Pipe : <<include>>
 Cand ..> Triar : <<include>>
 Teste ..> Sub : <<include>>
 Sub ..> Corrigir : <<include>>
-Corrigir ..> Feedback : <<include>>
+Cand ..> Email : <<include>>
 
-note right of Feedback
-  RN005: e-mail ainda não
-  implementado (Sprint 3)
+note right of OAuth
+  GitHub ou LinkedIn.
+  Só entra com e-mail verificado pelo provedor
+end note
+
+note right of Email
+  RN005, via SMTP: candidatura recebida, avanço de etapa,
+  reprovado, aprovado e vaga encerrada.
+  Falha de envio só vai ao log e não trava o processo
 end note
 @enduml

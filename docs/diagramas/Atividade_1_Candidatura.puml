@@ -95,6 +95,8 @@ endif
 
 |Candidato|
 :Vê "Candidatura enviada" e acompanha\nem "Minhas Candidaturas";
+:Recebe o e-mail "candidatura recebida";
+note right: Enviado em segundo plano;\nfalha de envio só vai ao log
 
 |Sistema|
 :Disponibiliza a candidatura, já com o score,\nno painel do recrutador;

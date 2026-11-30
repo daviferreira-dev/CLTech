@@ -1,8 +1,11 @@
 %% CLTech - Diagrama Entidade-Relacionamento (fonte: prisma/schema.prisma)
 %% Cole em: draw.io > Arrange > Insert > Advanced > Mermaid
-%% Fora do diagrama: Session e VerificationToken (tabelas do Auth.js sem uso - a sessao e JWT, D10)
+%% Revisado em 20/11/2026 (Sprint 3): 25 tabelas. Session e VerificationToken existem mas ficam sem uso (a sessao e JWT, D10).
 erDiagram
     User ||--o{ Account : "autentica por"
+    User ||--o{ Session : "sessao (sem uso, JWT)"
+    User ||--o{ PasswordResetToken : "esqueci a senha"
+    User ||--o{ InterviewEvaluation : "avalia"
     User ||--o| Candidate : "tem perfil"
     User ||--o{ Job : "cria"
     User |o--o{ ApplicationStageHistory : "decide"
@@ -25,11 +28,15 @@ erDiagram
     ProcessStage ||--o{ Application : "etapa atual"
     ProcessStage ||--o{ ApplicationStageHistory : "registra"
     ProcessStage |o--o{ CodeDraft : "etapa do teste"
+    ProcessStage ||--o{ InterviewEvaluation : "ficha da etapa"
+    EmailTemplate |o--o{ ProcessStage : "e-mail da etapa"
+    EmailTemplate |o--o{ Job : "e-mail de reprovado e aprovado"
 
     Application ||--|{ ApplicationStageHistory : "historico"
     Application ||--|{ Evaluation : "avaliada por"
     Application ||--o{ CodeDraft : "rascunho"
     Application ||--o{ CodeSubmission : "submete"
+    Application ||--o{ InterviewEvaluation : "ficha de entrevista"
 
     Challenge ||--o{ CodeDraft : "enunciado"
     Challenge ||--o{ CodeSubmission : "enunciado"
@@ -39,10 +46,34 @@ erDiagram
         uuid id PK
         string email UK "RN007"
         string name
+        string image "foto do GitHub ou LinkedIn, so https"
         string passwordHash "Argon2id, nulo se so OAuth"
+        datetime passwordChangedAt "derruba sessoes antigas"
         UserRole role "CANDIDATE, RECRUITER, ADMIN"
         datetime emailVerified
         datetime createdAt
+        datetime updatedAt
+    }
+    Session {
+        uuid id PK
+        uuid userId FK
+        string sessionToken UK "sem uso: sessao e JWT"
+        datetime expires
+    }
+    VerificationToken {
+        string identifier UK
+        string token UK "sem uso"
+        datetime expires
+    }
+    PasswordResetToken {
+        string tokenHash PK "so o SHA-256 do token"
+        uuid userId FK
+        datetime expiresAt "1 hora, uso unico"
+    }
+    RateLimit {
+        string key PK "IP ou e-mail"
+        int count
+        datetime resetAt
     }
     Account {
         uuid id PK
@@ -50,6 +81,7 @@ erDiagram
         string type
         string provider UK "GitHub ou LinkedIn"
         string providerAccountId UK
+        string access_token "nunca gravado: tokens sao descartados"
     }
     Candidate {
         uuid id PK
@@ -61,6 +93,8 @@ erDiagram
         string summary
         text_array technologies
         text_array softSkills
+        datetime createdAt
+        datetime updatedAt
     }
     Experience {
         uuid id PK
@@ -71,6 +105,7 @@ erDiagram
         date startDate
         date endDate
         boolean isCurrent
+        string description
     }
     Education {
         uuid id PK
@@ -79,6 +114,8 @@ erDiagram
         string institution
         string course
         EducationLevel level
+        date startDate
+        date endDate
         boolean inProgress
     }
     Language {
@@ -101,6 +138,8 @@ erDiagram
         ExternalProvider provider UK "GITHUB, LINKEDIN, LATTES"
         string externalUsername
         string url
+        datetime verifiedAt "dono provado por OAuth"
+        string verifiedName
         ExternalAccountStatus status
         string unavailableReason
         datetime lastSyncedAt
@@ -139,13 +178,34 @@ erDiagram
         string minimumRequirements "RN002"
         JobStatus status "DRAFT, PUBLISHED, CLOSED"
         datetime publishedAt
+        StageEmailMode rejectedEmailMode "e-mail de reprovado"
+        uuid rejectedEmailTemplateId FK
+        string rejectedEmailSubject
+        string rejectedEmailBody
+        StageEmailMode approvedEmailMode "e-mail de aprovado"
+        uuid approvedEmailTemplateId FK
+        string approvedEmailSubject
+        string approvedEmailBody
+    }
+    EmailTemplate {
+        uuid id PK
+        string name
+        string subject
+        string body
+        EmailMoment defaultFor UK "modelo padrao do momento, nulo se livre"
+        datetime createdAt
+        datetime updatedAt
     }
     ProcessStage {
         uuid id PK
         uuid jobId FK, UK
         int order UK
         ProcessStageType type
-        json config "desafio do CODE_TEST"
+        json config "desafio, prazo e posicoes"
+        StageEmailMode emailMode "DEFAULT, TEMPLATE, CUSTOM, OFF"
+        uuid emailTemplateId FK
+        string emailSubject
+        string emailBody
     }
     Application {
         uuid id PK
@@ -157,6 +217,20 @@ erDiagram
         int matchScore
         MatchScoreStatus matchScoreStatus
         datetime appliedAt
+        datetime updatedAt
+        RejectionReason rejectionReason "motivo interno"
+        string rejectionFeedback "cifrado AES-256-GCM"
+    }
+    InterviewEvaluation {
+        uuid id PK
+        uuid applicationId FK, UK
+        uuid stageId FK, UK
+        uuid evaluatorUserId FK, UK
+        json scores "criterio: 1 a 5"
+        string comment "cifrado AES-256-GCM"
+        InterviewRecommendation recommendation "ADVANCE, UNSURE, REJECT"
+        datetime createdAt
+        datetime updatedAt
     }
     ApplicationStageHistory {
         uuid id PK
@@ -165,6 +239,8 @@ erDiagram
         uuid decidedByUserId FK
         datetime enteredAt
         datetime exitedAt
+        datetime meetingAt "reuniao marcada na entrevista"
+        string meetingUrl
     }
     JobMatch {
         uuid id PK
@@ -212,6 +288,7 @@ erDiagram
         string sourceCode "cifrado AES-256-GCM"
         CodeExecutionStatus executionStatus
         CodeSubmittedBy submittedBy "CANDIDATE ou TIME_EXPIRED"
-        int retryCount "maximo 1"
+        int retryCount "maximo 1 por rodada"
+        datetime gradingStartedAt
         datetime submittedAt
     }

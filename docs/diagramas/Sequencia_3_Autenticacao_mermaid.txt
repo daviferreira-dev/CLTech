@@ -6,11 +6,13 @@ sequenceDiagram
     participant T as Tela de autenticação
     participant S as Sistema CLTech
     participant BD as Banco de Dados
+    participant EM as E-mail (SMTP)
 
     U->>T: Acessa Login ou Cadastro
     alt Login com e-mail e senha
         U->>T: Informa e-mail e senha
         T->>S: Envia credenciais
+        S->>BD: Confere o limite de tentativas por IP e por e-mail (RateLimit)
         S->>BD: Busca usuário pelo e-mail
         BD-->>S: Usuário e hash da senha, se existir
         S->>S: Compara a senha com o hash (Argon2)
@@ -22,17 +24,19 @@ sequenceDiagram
             S-->>T: Recusa o login
             T-->>U: Exibe "E-mail ou senha incorretos"
         end
-    else Entrar com GitHub (RF01-A1)
-        U->>T: Clica em "Entrar com GitHub"
+    else Entrar com GitHub ou LinkedIn (RF01-A1)
+        U->>T: Clica em "Entrar com GitHub" ou "Entrar com LinkedIn"
         T->>S: Inicia o login OAuth
-        S-->>U: Redireciona para autorizar no GitHub
-        U->>S: Volta autorizado, com o e-mail verificado pelo GitHub
+        S-->>U: Redireciona para autorizar no provedor
+        U->>S: Volta autorizado, com o e-mail verificado pelo provedor
+        Note over S: Sem e-mail verificado, o login é recusado
         S->>BD: Busca usuário pelo e-mail
         alt E-mail já cadastrado
-            S->>BD: Vincula a conta GitHub ao usuário existente, sem guardar tokens
+            S->>BD: Vincula a conta do provedor ao usuário existente, sem guardar tokens
         else Primeiro acesso
             S->>BD: Cria Usuário com papel Candidato e o perfil de Candidato
         end
+        S->>BD: Grava a foto e o nome verificado pelo provedor
         S->>S: Gera sessão autenticada com o papel do usuário
         S-->>T: Redireciona conforme o papel
     else Cadastro (RF01-A3)
@@ -53,4 +57,19 @@ sequenceDiagram
             T-->>U: Exibe "Não foi possível criar a conta com esses dados"
             Note over T,S: A mensagem não revela que o e-mail existe (LGPD)
         end
+    else Esqueci minha senha
+        U->>T: Informa o e-mail
+        T->>S: Pede a redefinição
+        S->>BD: Confere o limite de tentativas
+        opt E-mail cadastrado
+            S->>BD: Guarda só o hash do token (vale 1 hora) e apaga pedidos anteriores
+            S-)EM: Envia o link de redefinição
+        end
+        S-->>T: Mesma resposta para e-mail existente ou não
+        U->>T: Abre o link e informa a nova senha
+        T->>S: Envia token e nova senha
+        S->>BD: Apaga o token ao validar (uso único) e grava o novo hash
+        S->>BD: Registra a data da troca: sessões antigas deixam de valer
+        S-)EM: Avisa que a senha foi alterada
+        S-->>T: Pede um novo login
     end

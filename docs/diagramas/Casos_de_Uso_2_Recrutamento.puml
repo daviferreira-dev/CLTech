@@ -28,6 +28,14 @@ rectangle CLTech {
   usecase "Visualizar Histórico" as Hist
   usecase "Convidar para Nova Vaga" as Conv
   usecase "Calcular Percentual de Match" as Match
+  usecase "Encerrar Vaga" as Encerrar
+  usecase "Ver Visão Geral das Vagas" as Visao
+  usecase "Gerenciar Catálogo de Desafios" as Desafios
+  usecase "Gerenciar Modelos de E-mail" as Modelos
+  usecase "Preencher Ficha de Entrevista" as Ficha
+  usecase "Marcar Reunião" as Reuniao
+  usecase "Decidir em Lote" as Lote
+  usecase "Enviar E-mails do Processo" as Email
 }
 
 Recrutador --> Login
@@ -35,19 +43,41 @@ Recrutador --> Vaga
 Recrutador --> Painel
 Recrutador --> Analisar
 Recrutador --> BuscaCand
+Recrutador --> Encerrar
+Recrutador --> Visao
+Recrutador --> Desafios
+Recrutador --> Modelos
 
 Match <-- IA
+Email <-- IA
 
 Vaga ..> Config : <<include>>
 Pub ..> Vaga : <<extend>>
 Pub ..> Match : <<include>>
 Analisar ..> Rel : <<include>>
 Analisar ..> Dec : <<include>>
+Ficha ..> Analisar : <<extend>>
+Reuniao ..> Dec : <<extend>>
+Lote ..> Dec : <<extend>>
+Dec ..> Email : <<include>>
+Encerrar ..> Email : <<include>>
+Modelos ..> Email : <<extend>>
+Desafios ..> Config : <<extend>>
 Hist ..> BuscaCand : <<extend>>
 Conv ..> BuscaCand : <<extend>>
 
 note right of Conv
-  Hoje é um link para a lista de vagas;
-  convite por e-mail fica para a Sprint 3
+  É um atalho para a lista de vagas;
+  o sistema não envia convite por e-mail
+end note
+
+note right of Ficha
+  Ficha com critérios fixos por tipo de entrevista;
+  só o RH vê, o candidato não
+end note
+
+note right of Dec
+  Ao reprovar, escolhe o motivo e pode
+  escrever um retorno ao candidato
 end note
 @enduml

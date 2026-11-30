@@ -6,6 +6,7 @@ sequenceDiagram
     participant SIS as Sistema CLTech
     participant ST as Storage privado
     participant GH as API do GitHub
+    participant EM as E-mail (SMTP)
     participant BD as Banco de Dados
 
     C->>SIS: Envia o currículo (PDF ou DOCX, até 5 MB)
@@ -54,6 +55,10 @@ sequenceDiagram
         alt Primeira candidatura nesta vaga
             BD-->>SIS: Gravado
             SIS-->>C: Exibe "Candidatura enviada"
+            SIS-)EM: Envia o e-mail "candidatura recebida" (em segundo plano)
+            opt A primeira etapa é Análise de GitHub
+                SIS->>GH: Atualiza a coleta e grava nova avaliação
+            end
             Note over SIS,BD: A candidatura nunca existe sem a avaliação automática (RN001). O score não pode ser alterado (RN003)
         else Já inscrito (RF03-A2)
             BD-->>SIS: Violação da chave única candidato + vaga
