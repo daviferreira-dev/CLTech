@@ -258,7 +258,8 @@ O índice completo da pasta `docs/` está em [`docs/README.md`](docs/README.md).
 | [Diagramas](docs/diagramas/LEIA-ME.md) | Casos de uso, classes, DER, sequência e atividade |
 | [Rastreabilidade](docs/rastreabilidade.md) | Requisito → spec → código → teste |
 | [Relatório de testes da Sprint 3](docs/entregas/Sprint3_Relatorio_Testes.md) | Resultados e evidências |
-| [ERS](docs/entregas/) | Especificação de Requisitos de Software (v1.1 em PDF; v2.0 em Word e [PDF](docs/entregas/CLTech%20-%20ERS%20v2.0.pdf)) |
+| [ERS](docs/entregas/) | Especificação de Requisitos de Software, versão final 2.1 em [Word](docs/entregas/CLTech%20-%20ERS%20v2.1.docx) e [PDF](docs/entregas/CLTech%20-%20ERS%20v2.1.pdf) (versões anteriores em `docs/entregas/_versoes/`) |
+| [Matriz das unidades curriculares](docs/entregas/Sprint3_Matriz_Unidades_Curriculares.md) | Cada disciplina do curso → onde foi aplicada no projeto → evidência |
 | [Modelo de dados](specs/001-portal-candidatura/data-model.md) | Entidades, relações e estados |
 | [Banco de dados](docs/entregas/Sprint3_Banco_de_Dados.md) | Modelo, seed e cuidados com o banco |
 | [Guia de apresentação](docs/entregas/Sprint3_Guia_Apresentacao.md) | Roteiro da apresentação da Sprint 3 |

@@ -62,6 +62,7 @@ Cassiano e Vinícius fizeram em paralelo uma revisão chamada "1.2" (29/11), mas
 | 3.1 Cronograma | "03/Ago - 09/Ago" → "03/Ago a 09/Ago" | 1.2 |
 | Apêndice A | Link do repositório no GitHub | 1.2 (o título estava sem conteúdo) |
 | 5.4 DER | Entra a figura, que faltava desde a v2.0: as 6 páginas de `docs/diagramas/01_DER_PNG/` (visão geral e uma página por assunto) | — |
+| Apêndice C | Nova linha com o CI final da `main` (443 Vitest e 124 e2e, 30/11), igual ao slide de qualidade da apresentação, e uma frase dizendo que é esse o resultado que vale | revisão final |
 | Registro de mudanças | Parágrafo da versão 2.1 | — |
 | Sumário | Regerado no Word | — |
 
