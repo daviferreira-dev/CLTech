@@ -2,6 +2,7 @@
 // Janela fixa numa tabela do Postgres: vale para todas as instâncias da Vercel ao mesmo tempo,
 // o que memória do processo não garante.
 import { prisma } from "@/lib/prisma";
+import { Errors } from "@/lib/errors";
 
 export interface Limit {
   key: string;
@@ -23,6 +24,10 @@ export const LIMITS = {
   resetIp: (ip: string): Limit => ({ key: `reset:ip:${ip}`, max: 20, windowMs: WINDOW }),
   resetEmail: (email: string): Limit => ({ key: `reset:email:${email}`, max: 3, windowMs: WINDOW }),
   changePassword: (userId: string): Limit => ({ key: `password:user:${userId}`, max: 5, windowMs: WINDOW }),
+  // Cada envio grava no storage e recalcula o match com todas as vagas.
+  resumeUpload: (userId: string): Limit => ({ key: `resume:user:${userId}`, max: 10, windowMs: WINDOW }),
+  // Cada sincronização chama a API do GitHub (cota de 60/h sem token).
+  externalSync: (userId: string): Limit => ({ key: `sync:user:${userId}`, max: 5, windowMs: WINDOW }),
 };
 
 /** Na Vercel o primeiro valor do x-forwarded-for é o IP real (a plataforma reescreve o cabeçalho). */
@@ -61,6 +66,12 @@ export function minutesUntil(until: Date): number {
   return Math.max(1, Math.ceil((until.getTime() - Date.now()) / MINUTE));
 }
 
-export function retryMessage(minutes: number): string {
-  return `Muitas tentativas. Tente de novo em ${minutes} ${minutes === 1 ? "minuto" : "minutos"}.`;
+export function retryMessage(minutes: number, what = "Muitas tentativas."): string {
+  return `${what} Tente de novo em ${minutes} ${minutes === 1 ? "minuto" : "minutos"}.`;
+}
+
+/** Conta uma tentativa e lança 429 (RATE_LIMITED) se passou do limite. */
+export async function enforce(limits: Limit[], what?: string): Promise<void> {
+  const blocked = await hit(limits);
+  if (blocked) throw Errors.tooManyRequests(retryMessage(minutesUntil(blocked), what));
 }

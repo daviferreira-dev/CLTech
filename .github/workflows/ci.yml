@@ -14,7 +14,9 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    # Fixo em 24.04: o ubuntu-latest virou 26.04 e o apt da Microsoft responde 403 lá, o que
+    # quebra o `playwright install --with-deps`. Voltar para latest quando isso for resolvido.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
 
     # Banco descartável só para a suíte de integração (TRUNCATE antes de cada teste).
@@ -110,7 +112,9 @@ jobs:
           AUTH_SECRET: ci-build-only
 
   e2e:
-    runs-on: ubuntu-latest
+    # Fixo em 24.04: o ubuntu-latest virou 26.04 e o apt da Microsoft responde 403 lá, o que
+    # quebra o `playwright install --with-deps`. Voltar para latest quando isso for resolvido.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     services:

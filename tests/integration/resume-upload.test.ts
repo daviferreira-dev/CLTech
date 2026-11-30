@@ -56,4 +56,28 @@ describe("uploadResume (FR-014, FR-015)", () => {
       return true;
     });
   });
+
+  it("dois uploads simultâneos terminam com um só currículo vigente", async () => {
+    const user = await registerCandidate({ name: "Teste", email: "duplo@example.com", password: "senhaSegura123" });
+    const results = await Promise.allSettled([
+      uploadResume(user.id, { name: "a.pdf", type: "application/pdf", buffer: pdfBuffer(1024) }),
+      uploadResume(user.id, { name: "b.pdf", type: "application/pdf", buffer: pdfBuffer(1024) }),
+    ]);
+    expect(results.map((r) => r.status)).toEqual(["fulfilled", "fulfilled"]);
+    const candidate = await prisma.candidate.findUniqueOrThrow({ where: { userId: user.id } });
+    expect(await prisma.resume.count({ where: { candidateId: candidate.id } })).toBe(2);
+    expect(await prisma.resume.count({ where: { candidateId: candidate.id, isCurrent: true } })).toBe(1);
+  });
+
+  it("limite de uso: o 11º envio em 15 minutos responde 429 e não troca o vigente", async () => {
+    const user = await registerCandidate({ name: "Teste", email: "muitos@example.com", password: "senhaSegura123" });
+    let last;
+    for (let i = 0; i < 10; i++) last = await uploadResume(user.id, { name: `cv${i}.pdf`, type: "application/pdf", buffer: pdfBuffer(1024) });
+    await expect(uploadResume(user.id, { name: "cv11.pdf", type: "application/pdf", buffer: pdfBuffer(1024) })).rejects.toMatchObject({
+      status: 429,
+      code: "RATE_LIMITED",
+    });
+    const candidate = await prisma.candidate.findUniqueOrThrow({ where: { userId: user.id } });
+    expect((await prisma.resume.findFirst({ where: { candidateId: candidate.id, isCurrent: true } }))?.id).toBe(last!.id);
+  });
 });

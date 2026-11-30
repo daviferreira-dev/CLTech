@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from "vitest";
 import { prisma } from "@/lib/prisma";
 import { registerCandidate } from "@/server/auth/register";
 import { encrypt } from "@/server/crypto";
-import { recomputeJobMatchesForCandidate, recomputeJobMatchesForJob } from "@/server/matching/recompute";
+import { RECOMPUTE_BATCH, recomputeJobMatchesForCandidate, recomputeJobMatchesForJob } from "@/server/matching/recompute";
 import { listPublishedJobs } from "@/server/jobs/list";
 import { getJobDetail } from "@/server/jobs/detail";
 
@@ -126,6 +126,61 @@ describe("recomputeJobMatchesForJob (FR-034, gatilho 3)", () => {
     expect(matches).toHaveLength(2);
     expect(matches.find((m) => m.candidateId === c1.id)?.score).toBe(100);
     expect(matches.find((m) => m.candidateId === c2.id)?.score).toBe(0);
+  });
+});
+
+describe("recomputeJobMatchesForJob em lotes", () => {
+  it("nunca calcula mais que RECOMPUTE_BATCH candidatos ao mesmo tempo, e cobre todos", async () => {
+    const total = RECOMPUTE_BATCH * 2 + 5;
+    for (let i = 0; i < total; i++) {
+      const user = await prisma.user.create({ data: { name: `C${i}`, email: `lote-${i}-${Date.now()}@example.com`, role: "CANDIDATE" } });
+      await prisma.candidate.create({ data: { userId: user.id, technologies: ["React"] } });
+    }
+    const job = await createPublishedJob(["React"]);
+
+    const original = prisma.githubProfile.findUnique.bind(prisma.githubProfile);
+    let inFlight = 0;
+    let peak = 0;
+    const spy = vi.spyOn(prisma.githubProfile, "findUnique").mockImplementation(((args: Parameters<typeof original>[0]) => {
+      inFlight += 1;
+      peak = Math.max(peak, inFlight);
+      return original(args).finally(() => (inFlight -= 1));
+    }) as never);
+    try {
+      await recomputeJobMatchesForJob(job.id);
+    } finally {
+      // mockRestore devolveria `undefined`: o delegate do Prisma é preguiçoso (propriedade vazia).
+      spy.mockImplementation(original as never);
+    }
+
+    expect(peak).toBeLessThanOrEqual(RECOMPUTE_BATCH);
+    expect(await prisma.jobMatch.count({ where: { jobId: job.id } })).toBe(total);
+  });
+});
+
+describe("recomputeJobMatchesForJob com falha no meio", () => {
+  it("um candidato que falha não impede os outros lotes; a falha sobe no fim", async () => {
+    const total = RECOMPUTE_BATCH + 3;
+    for (let i = 0; i < total; i++) {
+      const user = await prisma.user.create({ data: { name: `F${i}`, email: `falha-${i}-${Date.now()}@example.com`, role: "CANDIDATE" } });
+      await prisma.candidate.create({ data: { userId: user.id, technologies: ["React"] } });
+    }
+    const job = await createPublishedJob(["React"]);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const original = prisma.githubProfile.findUnique.bind(prisma.githubProfile);
+    let calls = 0;
+    const spy = vi.spyOn(prisma.githubProfile, "findUnique").mockImplementation(((args: Parameters<typeof original>[0]) => {
+      calls += 1;
+      return calls === 2 ? Promise.reject(new Error("falha simulada")) : original(args); // 2º candidato do 1º lote
+    }) as never);
+    try {
+      await expect(recomputeJobMatchesForJob(job.id)).rejects.toSatisfy((err) => err instanceof AggregateError && err.errors.length === 1);
+    } finally {
+      spy.mockImplementation(original as never);
+      vi.mocked(console.error).mockRestore();
+    }
+    expect(await prisma.jobMatch.count({ where: { jobId: job.id } })).toBe(total - 1);
   });
 });
 
