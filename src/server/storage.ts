@@ -112,10 +112,15 @@ export async function deletePrivateObjects(storageKeys: string[]): Promise<void>
     await Promise.all(storageKeys.map((key) => rm(localObjectPath(key), { force: true })));
     return;
   }
-  await getClient().send(
+  const result = await getClient().send(
     new DeleteObjectsCommand({
       Bucket: getBucket(),
       Delete: { Objects: storageKeys.map((Key) => ({ Key })), Quiet: true },
     }),
   );
+  // Com Quiet o S3 não lança quando uma chave falha: só lista em Errors. Sem a chave na
+  // mensagem (ela tem o id do candidato).
+  if (result.Errors?.length) {
+    throw new Error(`Storage não apagou ${result.Errors.length} objeto(s): ${result.Errors[0]?.Code ?? "erro sem código"}`);
+  }
 }

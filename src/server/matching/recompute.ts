@@ -72,7 +72,12 @@ async function upsertMatches(
 ): Promise<void> {
   for (const job of jobs) {
     const result = computeScore(job.technologies, signals);
-    if (!result) continue; // sem nenhum sinal — nenhuma linha é criada (FR-036)
+    if (!result) {
+      // Sem nenhum sinal, não há compatibilidade (FR-036). Se havia uma (ex.: currículo
+      // removido), ela sai, para a vaga não mostrar uma nota vinda de um arquivo que não existe mais.
+      await prisma.jobMatch.deleteMany({ where: { candidateId, jobId: job.id } });
+      continue;
+    }
 
     await prisma.jobMatch.upsert({
       where: { candidateId_jobId: { candidateId, jobId: job.id } },

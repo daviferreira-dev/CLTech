@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { emptyExperience, mergeDraft, toPayload, type ProfileDraft, type ProfileFormState } from "@/lib/profile-form";
+import { emptyExperience, mergeDraft, monthFromDisplay, monthToDisplay, toPayload, type ProfileDraft, type ProfileFormState } from "@/lib/profile-form";
+import { updateProfileSchema } from "@/lib/validation/profile";
 import { formatMonth, formatPeriod } from "@/lib/profile-details";
 
 const baseForm = (): ProfileFormState => ({
@@ -86,5 +87,29 @@ describe("formatação de período", () => {
     expect(formatMonth("2021-03")).toBe("mar/2021");
     expect(formatPeriod("2021-03", null, true)).toBe("mar/2021 – atual");
     expect(formatPeriod(null, "2018-01", false)).toBe("jan/2018");
+  });
+});
+
+describe("campo de mês MM/AAAA (relato do testador)", () => {
+  it("converte o texto da tela para YYYY-MM e volta", () => {
+    expect(monthFromDisplay("03/2024")).toBe("2024-03");
+    expect(monthFromDisplay("3/2024")).toBe("2024-03");
+    expect(monthToDisplay("2024-03")).toBe("03/2024");
+  });
+
+  it("ida e volta: valor do servidor vira texto da tela e volta igual", () => {
+    expect(monthFromDisplay(monthToDisplay("2024-03"))).toBe("2024-03");
+    expect(monthFromDisplay(monthToDisplay("1999-12"))).toBe("1999-12");
+  });
+
+  it("texto incompleto ou inválido fica como está e o erro traz o exemplo", () => {
+    expect(monthFromDisplay("03/20")).toBe("03/20");
+    expect(monthFromDisplay("13/2024")).toBe("13/2024");
+    expect(monthToDisplay("03/20")).toBe("03/20");
+    const result = updateProfileSchema.safeParse({
+      educations: [{ institution: "USP", course: "ADS", level: "GRADUACAO", startDate: "03/20", endDate: null, inProgress: true }],
+    });
+    expect(result.success).toBe(false);
+    expect(JSON.stringify(result.error?.issues)).toContain("por exemplo 03/2024");
   });
 });

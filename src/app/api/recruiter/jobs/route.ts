@@ -19,10 +19,10 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
     await requireRole(["RECRUITER", "ADMIN"]);
-    const items = await listRecruiterJobs();
+    const items = await listRecruiterJobs({ archived: req.nextUrl.searchParams.get("arquivadas") === "1" });
     return NextResponse.json({ items });
   } catch (err) {
     return toErrorResponse(err);

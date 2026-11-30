@@ -99,6 +99,7 @@ export async function getJobsOverview(filters: JobOverviewFilters = {}): Promise
       createdAt: true,
       updatedAt: true,
       publishedAt: true,
+      archivedAt: true,
       createdBy: { select: { id: true, name: true } },
       stages: { select: { id: true, type: true, order: true, config: true }, orderBy: { order: "asc" } },
     },
@@ -272,7 +273,8 @@ export async function getJobsOverview(filters: JobOverviewFilters = {}): Promise
 
   return {
     summary: { openJobs, activeCandidates, awaitingDecision: awaitingDecisionTotal, hiresInPeriod: hiresInPeriod.length, avgDaysToHire },
-    jobs: rows,
+    // Arquivada sai da tabela; os números do resumo acima continuam contando todas (histórico).
+    jobs: rows.filter((_, i) => !jobs[i]!.archivedAt),
     recruiters,
     stalledDays: stalledDaysFrom(process.env),
   };

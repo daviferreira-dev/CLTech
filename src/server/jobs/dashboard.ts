@@ -36,12 +36,14 @@ export async function getDashboard(jobId?: string, period: { from?: Date; to?: D
       id: true,
       title: true,
       status: true,
+      archivedAt: true,
       stages: { select: { id: true, type: true, order: true }, orderBy: { order: "asc" } },
       applications: { where: { status: "IN_PROGRESS" }, select: { currentStageId: true } },
     },
   });
 
-  const dashboardJobs: DashboardJob[] = jobs.map((job) => {
+  // Arquivada sai do seletor, mas o funil abaixo continua contando todas (é histórico).
+  const dashboardJobs: DashboardJob[] = jobs.filter((job) => jobId || !job.archivedAt).map((job) => {
     const countByStageId = new Map<string, number>();
     for (const app of job.applications) {
       countByStageId.set(app.currentStageId, (countByStageId.get(app.currentStageId) ?? 0) + 1);

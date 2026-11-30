@@ -128,6 +128,9 @@ export function ProfileForm({
   const [resumeError, setResumeError] = useState<string | null>(null);
   const [justUploaded, setJustUploaded] = useState(false);
   const [pendingReplace, setPendingReplace] = useState<File | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [removedNotice, setRemovedNotice] = useState<string | null>(null);
   // Spec 007: rascunho lido do último currículo enviado; o formulário mescla nos campos vazios.
   const [draft, setDraft] = useState<{ nonce: number; value: ProfileDraft } | null>(null);
 
@@ -163,6 +166,7 @@ export function ProfileForm({
   async function uploadResume(file: File) {
     setResumeError(null);
     setJustUploaded(false);
+    setRemovedNotice(null);
     setUploading(true);
     const formData = new FormData();
     formData.append("file", file);
@@ -180,6 +184,29 @@ export function ProfileForm({
     if (result.data.draft) setDraft({ nonce: Date.now(), value: result.data.draft });
     await load();
     router.refresh(); // atualiza o parseStatus vindo do servidor
+  }
+
+  async function removeResume() {
+    setRemoving(true);
+    setResumeError(null);
+    setJustUploaded(false);
+    const result = await apiFetch<{ keptForApplications: boolean; fileDeleted: boolean }>("/api/me/resume", { method: "DELETE" });
+    setRemoving(false);
+    setConfirmRemove(false);
+    if (!result.ok) {
+      if (result.status === 401) return;
+      setResumeError(result.networkError ? NETWORK_ERROR_MESSAGE : (result.error?.message ?? "Não foi possível remover o currículo."));
+      return;
+    }
+    setRemovedNotice(
+      result.data.keptForApplications
+        ? "Currículo removido do perfil. As candidaturas que você já enviou continuam com o currículo daquela época."
+        : result.data.fileDeleted
+          ? "Currículo removido e apagado."
+          : "Currículo removido do perfil; o arquivo será apagado em breve.",
+    );
+    await load();
+    router.refresh();
   }
 
   // FR-105: substituir o currículo vigente exige confirmação; o primeiro envio, não.
@@ -345,12 +372,20 @@ export function ProfileForm({
                   </p>
                 )}
               </div>
-              <a href={`/api/resumes/${profile.resume.id}/download`} className={buttonClasses({ variant: "secondary", size: "sm" })}>
-                Baixar
-              </a>
+              <div className="flex shrink-0 flex-wrap gap-2">
+                <a href={`/api/resumes/${profile.resume.id}/download`} className={buttonClasses({ variant: "secondary", size: "sm" })}>
+                  Baixar
+                </a>
+                <Button variant="danger" size="sm" onClick={() => setConfirmRemove(true)} disabled={uploading}>
+                  Remover currículo
+                </Button>
+              </div>
             </div>
           ) : (
-            <p className="text-body text-fg-muted">Nenhum currículo enviado ainda.</p>
+            <>
+              {removedNotice && <Notice tone="success">{removedNotice}</Notice>}
+              <p className="text-body text-fg-muted">Nenhum currículo enviado ainda.</p>
+            </>
           )}
 
           <FileDropzone
@@ -509,6 +544,17 @@ export function ProfileForm({
           setPendingReplace(null);
           if (file) uploadResume(file);
         }}
+      />
+
+      <ConfirmDialog
+        open={confirmRemove}
+        title="Remover currículo?"
+        description="Ele sai do seu perfil, e as versões anteriores que não estão em nenhuma candidatura são apagadas. A sua compatibilidade com as vagas passa a usar só as tecnologias do perfil e o GitHub. Sem currículo, você não consegue se candidatar a novas vagas. As candidaturas que você já enviou guardam o currículo enviado, para o recrutador daquela vaga continuar vendo. Para apagar tudo, use “Excluir minha conta” no fim desta página (LGPD)."
+        confirmLabel="Remover currículo"
+        tone="danger"
+        loading={removing}
+        onCancel={() => setConfirmRemove(false)}
+        onConfirm={removeResume}
       />
 
       <ConfirmDialog

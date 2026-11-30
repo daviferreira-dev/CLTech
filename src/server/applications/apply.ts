@@ -132,6 +132,10 @@ export async function applyToJob(userId: string, jobId: string): Promise<ApplyRe
         `Você já se candidatou a esta vaga. Situação atual: ${(CANDIDATE_APPLICATION_STATUS_LABEL[existing.status] ?? "em andamento").toLowerCase()}.`,
       );
     }
+    // P2003: o currículo foi removido entre a leitura e o INSERT.
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2003") {
+      throw Errors.businessRule("RESUME_REQUIRED", "Anexe um currículo antes de se candidatar.");
+    }
     throw err;
   }
 }

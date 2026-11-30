@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { EDUCATION_LEVELS, LANGUAGE_LEVELS, PROFILE_LIMITS as L } from "@/lib/profile-details";
 
-const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use mês/ano válidos.");
+const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Informe mês e ano no formato MM/AAAA, por exemplo 03/2024.");
 
 const tags = (what: string) =>
   z
