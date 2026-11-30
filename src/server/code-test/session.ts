@@ -5,7 +5,7 @@
 // (CodeDraft.startedAt + timeLimitMinutes); o navegador só exibe.
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { ApiError, Errors } from "@/lib/errors";
+import { ApiError, Errors, logSafeError } from "@/lib/errors";
 import { decrypt, encrypt } from "@/server/crypto";
 import { canGrade, SandboxUnavailableError } from "@/server/sandbox";
 import {
@@ -242,9 +242,19 @@ export async function saveDraft(userId: string, applicationId: string, input: Sa
 }
 
 /**
+ * RUN_IN_PROGRESS que ficou para trás (processo morreu no meio) expira depois disto. Fica acima
+ * do maxDuration da rota (run/route.ts): enquanto a função pode estar viva, a trava vale.
+ */
+export const RUN_LOCK_MS = 3 * 60_000;
+
+/** Orçamento dos casos visíveis: abaixo do maxDuration da rota (120s), com folga para gravar. */
+export const RUN_BUDGET_MS = 90_000;
+
+/**
  * Executa o código contra os casos VISÍVEIS (US2.5–2.7). Respeita o teto de execuções e uma
- * execução simultânea por candidato (FR-207), com trava consultiva do Postgres presa à
- * transação — vale entre instâncias, não só dentro deste processo.
+ * execução simultânea por candidato (FR-207). Sem transação aberta durante o HTTP ao sandbox:
+ * a trava é Candidate.codeRunStartedAt (update condicional, expira em RUN_LOCK_MS) e a
+ * execução é reservada antes (incremento condicional) e devolvida se o sandbox falhar.
  */
 export async function runVisibleTests(
   userId: string,
@@ -256,59 +266,84 @@ export async function runVisibleTests(
   await assertWritable(ctx, now);
   await writeDraft(ctx, input);
 
-  const lockKey = `code-run:${ctx.application.candidateId}`;
   const visible = parseTestCases(ctx.challenge.testCases)
     .map((c, index) => ({ case: c, index }))
     .filter(({ case: c }) => !c.hidden);
+  const candidateId = ctx.application.candidateId;
+  const draftWhere = { applicationId: ctx.application.id, challengeId: ctx.challenge.id };
 
-  return prisma.$transaction(
-    async (tx) => {
-      const [lock] = await tx.$queryRaw<Array<{ locked: boolean }>>`SELECT pg_try_advisory_xact_lock(hashtext(${lockKey})) AS locked`;
-      if (!lock?.locked) {
-        throw Errors.conflict("RUN_IN_PROGRESS", "Já existe uma execução sua em andamento. Aguarde o resultado dela.");
-      }
-
-      const draft = await tx.codeDraft.findUniqueOrThrow({
-        where: { applicationId_challengeId: { applicationId: ctx.application.id, challengeId: ctx.challenge.id } },
-      });
-      if (draft.testRunCount >= ctx.maxTestRuns) {
-        throw new ApiError(
-          422,
-          "TEST_RUNS_EXHAUSTED",
-          `Você já usou as ${ctx.maxTestRuns} execuções de teste. A submissão final continua disponível.`,
-          { remainingRuns: 0 },
-        );
-      }
-
-      let results;
-      try {
-        results = await runCases(visible, input.language, input.sourceCode, ctx.challenge.timeLimitSeconds);
-      } catch (err) {
-        // Falha da infraestrutura não consome execução do candidato.
-        if (err instanceof SandboxUnavailableError) {
-          console.error(`[code-test] Sandbox indisponível ao executar testes: ${err.message}`);
-          throw new ApiError(503, "SANDBOX_UNAVAILABLE", "O ambiente de execução está indisponível no momento. Seu código foi salvo; tente executar de novo em instantes.");
-        }
-        throw err;
-      }
-
-      const updated = await tx.codeDraft.update({ where: { id: draft.id }, data: { testRunCount: { increment: 1 } } });
-      const byIndex = new Map(visible.map(({ case: c, index }) => [index, c]));
-      return {
-        results: results.map((r) => ({
-          index: r.index,
-          input: byIndex.get(r.index)?.input ?? "",
-          expectedOutput: byIndex.get(r.index)?.expectedOutput ?? "",
-          actualOutput: r.actualOutput,
-          outcome: r.outcome,
-          diagnostics: r.diagnostics.slice(0, 4000),
-        })),
-        testRunCount: updated.testRunCount,
-        remainingRuns: Math.max(0, ctx.maxTestRuns - updated.testRunCount),
-      };
+  // `now` vem do chamador (testes fixam o relógio); a trava usa o relógio real.
+  const lockedAt = new Date();
+  const lock = await prisma.candidate.updateMany({
+    where: {
+      id: candidateId,
+      OR: [{ codeRunStartedAt: null }, { codeRunStartedAt: { lt: new Date(lockedAt.getTime() - RUN_LOCK_MS) } }],
     },
-    { timeout: 180_000, maxWait: 10_000 },
-  );
+    data: { codeRunStartedAt: lockedAt },
+  });
+  if (lock.count === 0) {
+    throw Errors.conflict("RUN_IN_PROGRESS", "Já existe uma execução sua em andamento. Aguarde o resultado dela.");
+  }
+
+  let reserved = false;
+  let succeeded = false;
+  try {
+    const reservation = await prisma.codeDraft.updateMany({
+      where: { ...draftWhere, testRunCount: { lt: ctx.maxTestRuns } },
+      data: { testRunCount: { increment: 1 } },
+    });
+    if (reservation.count === 0) {
+      throw new ApiError(
+        422,
+        "TEST_RUNS_EXHAUSTED",
+        `Você já usou as ${ctx.maxTestRuns} execuções de teste. A submissão final continua disponível.`,
+        { remainingRuns: 0 },
+      );
+    }
+    reserved = true;
+
+    let results;
+    try {
+      results = await runCases(visible, input.language, input.sourceCode, ctx.challenge.timeLimitSeconds, Date.now() + RUN_BUDGET_MS);
+    } catch (err) {
+      if (err instanceof SandboxUnavailableError) {
+        console.error(`[code-test] Sandbox indisponível ao executar testes: ${err.message}`);
+        throw new ApiError(503, "SANDBOX_UNAVAILABLE", "O ambiente de execução está indisponível no momento. Seu código foi salvo; tente executar de novo em instantes.");
+      }
+      throw err;
+    }
+
+    const { testRunCount } = await prisma.codeDraft.findUniqueOrThrow({
+      where: { applicationId_challengeId: draftWhere },
+      select: { testRunCount: true },
+    });
+    const byIndex = new Map(visible.map(({ case: c, index }) => [index, c]));
+    const response: RunResponse = {
+      results: results.map((r) => ({
+        index: r.index,
+        input: byIndex.get(r.index)?.input ?? "",
+        expectedOutput: byIndex.get(r.index)?.expectedOutput ?? "",
+        actualOutput: r.actualOutput,
+        outcome: r.outcome,
+        diagnostics: r.diagnostics.slice(0, 4000),
+      })),
+      testRunCount,
+      remainingRuns: Math.max(0, ctx.maxTestRuns - testRunCount),
+    };
+    succeeded = true;
+    return response;
+  } finally {
+    // Qualquer falha depois de reservar (sandbox, erro inesperado, leitura final) devolve a execução.
+    if (reserved && !succeeded) {
+      await prisma.codeDraft
+        .updateMany({ where: { ...draftWhere, testRunCount: { gt: 0 } }, data: { testRunCount: { decrement: 1 } } })
+        .catch((err) => logSafeError("code-test:devolver-execucao", err));
+    }
+    // Só solta a própria trava: se ela expirou e outra execução pegou, não mexe.
+    await prisma.candidate
+      .updateMany({ where: { id: candidateId, codeRunStartedAt: lockedAt }, data: { codeRunStartedAt: null } })
+      .catch((err) => logSafeError("code-test:soltar-trava", err));
+  }
 }
 
 /** Submissão final, única (US2.8–2.9). Salva o código enviado antes de submeter. */

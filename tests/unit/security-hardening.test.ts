@@ -1,7 +1,7 @@
 // Correções do relatorio-seguranca.md que não precisam de banco: A1, M1, M3, M4, B1, B3, B5.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { randomBytes } from "node:crypto";
-import { oauthEmailVerified } from "@/server/auth/oauth-email";
+import { linkedinEnabled, oauthEmailVerified, signInAllowed } from "@/server/auth/oauth-email";
 import { createHash } from "node:crypto";
 import { THEME_SCRIPT, THEME_SCRIPT_HASH, contentSecurityPolicy } from "@/lib/csp";
 import { localSandboxAllowed } from "@/server/sandbox";
@@ -32,13 +32,24 @@ describe("A1: OAuth só com e-mail verificado", () => {
     expect(await oauthEmailVerified(github, { email: "rec@3aq.dev" })).toBe(false);
   });
 
-  it("LinkedIn: exige email_verified === true; credentials passa", async () => {
+  it("LinkedIn: exige email_verified === true", async () => {
     expect(await oauthEmailVerified({ provider: "linkedin" }, { email: "a@b.dev", email_verified: true })).toBe(true);
     // O id_token real do LinkedIn traz a string "true".
     expect(await oauthEmailVerified({ provider: "linkedin" }, { email: "a@b.dev", email_verified: "true" } as never)).toBe(true);
     expect(await oauthEmailVerified({ provider: "linkedin" }, { email: "a@b.dev", email_verified: "false" } as never)).toBe(false);
     expect(await oauthEmailVerified({ provider: "linkedin" }, { email: "a@b.dev" })).toBe(false);
-    expect(await oauthEmailVerified({ provider: "credentials" })).toBe(true);
+  });
+
+  it("default fechado: OAuth desconhecido é recusado; login por senha continua passando", async () => {
+    expect(await oauthEmailVerified({ provider: "google" }, { email: "rec@3aq.dev", email_verified: true })).toBe(false);
+    expect(await signInAllowed({ type: "oauth", provider: "google" }, { email: "rec@3aq.dev", email_verified: true })).toBe(false);
+    expect(await signInAllowed({ type: "credentials", provider: "credentials" })).toBe(true);
+  });
+
+  it("linkedinEnabled exige LINKEDIN_ID e LINKEDIN_SECRET", () => {
+    expect(linkedinEnabled({ LINKEDIN_ID: "id" } as never)).toBe(false);
+    expect(linkedinEnabled({ LINKEDIN_SECRET: "s" } as never)).toBe(false);
+    expect(linkedinEnabled({ LINKEDIN_ID: "id", LINKEDIN_SECRET: "s" } as never)).toBe(true);
   });
 });
 
@@ -61,10 +72,10 @@ describe("M1: CSP", () => {
 describe("M3: sandbox local em produção", () => {
   it("só com opt-in explícito e nunca na Vercel", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    expect(localSandboxAllowed({ NODE_ENV: "development" } as NodeJS.ProcessEnv)).toBe(true);
-    expect(localSandboxAllowed({ NODE_ENV: "production" } as NodeJS.ProcessEnv)).toBe(false);
-    expect(localSandboxAllowed({ NODE_ENV: "production", SANDBOX_ALLOW_LOCAL: "1", VERCEL: "1" } as NodeJS.ProcessEnv)).toBe(false);
-    expect(localSandboxAllowed({ NODE_ENV: "production", SANDBOX_ALLOW_LOCAL: "1" } as NodeJS.ProcessEnv)).toBe(true);
+    expect(localSandboxAllowed({ NODE_ENV: "development" } as never)).toBe(true);
+    expect(localSandboxAllowed({ NODE_ENV: "production" } as never)).toBe(false);
+    expect(localSandboxAllowed({ NODE_ENV: "production", SANDBOX_ALLOW_LOCAL: "1", VERCEL: "1" } as never)).toBe(false);
+    expect(localSandboxAllowed({ NODE_ENV: "production", SANDBOX_ALLOW_LOCAL: "1" } as never)).toBe(true);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("SEM isolamento"));
   });
 });
