@@ -18,8 +18,6 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Informe a senha."),
 });
 
-export type LoginInput = z.infer<typeof loginSchema>;
-
 export const forgotPasswordSchema = z.object({ email });
 
 // Senha nova digitada duas vezes; o erro de diferença fica no campo de confirmação.

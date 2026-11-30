@@ -127,7 +127,7 @@ export function CandidateSearch() {
                     <p className="break-all text-body text-fg-muted sm:break-words">{candidate.email}</p>
                   </div>
                 </div>
-                <Link href="/recrutamento/vagas" className={cn(textLinkClasses, "self-start text-body sm:shrink-0")}>
+                <Link href="/recrutamento/vagas" className={cn(textLinkClasses, "inline-flex min-h-6 items-center self-start text-body sm:shrink-0")}>
                   Convidar para nova vaga
                 </Link>
               </div>

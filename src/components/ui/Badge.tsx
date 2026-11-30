@@ -68,7 +68,7 @@ export function MatchBadge({ match, profileHref = "/perfil" }: { match: MatchSta
     case "NEEDS_RESUME":
       return (
         <p className="text-body text-fg-muted">
-          <Link href={profileHref} className={textLinkClasses}>
+          <Link href={profileHref} className={cn(textLinkClasses, "inline-flex min-h-6 items-center")}>
             Envie o currículo para ver sua compatibilidade.
           </Link>
         </p>

@@ -60,7 +60,6 @@ export const bulkDecisionSchema = z
     rejection: rejectionSchema.optional(),
   })
   .superRefine(requireRejection);
-export type RecordDecisionInput = z.infer<typeof recordDecisionSchema>;
 
 /** Spec 009 (FR-903): ficha de entrevista. As chaves de `scores` são conferidas no servidor
  * contra os critérios da etapa atual (src/lib/interviewCriteria.ts). */
