@@ -1,7 +1,7 @@
 # ERS: o que mudou da v1.1 para a v2.0
 
-**Data**: 20/11/2026 · **Arquivos**: `docs/entregas/CLTech - ERS v2.0.docx` (e o `.pdf` gerado a partir
-dele). A v1.1 foi movida para `docs/entregas/_versoes/CLTech - ERS v1.1.docx`, como já tinha sido feito
+**Data**: 20/11/2026 · **Arquivos**: `docs/entregas/_versoes/CLTech - ERS v2.0.docx` (e o `.pdf` gerado a partir
+dele), substituídos pela v2.1 (seção no fim deste arquivo). A v1.1 foi movida para `docs/entregas/_versoes/CLTech - ERS v1.1.docx`, como já tinha sido feito
 com a v1.0. O PDF da v1.1 continua em `docs/entregas/`.
 
 A v2.0 mantém a estrutura da v1.1 (mesmas seções, tabelas e figuras). Só mudam os trechos abaixo,
@@ -45,3 +45,23 @@ para o documento descrever o sistema que está na `main` depois do PR #30.
   `docs/diagramas/LEIA-ME.md`. A seção 5.3 continua com três sequências.
 - **RF07 / D4**: o texto continua dizendo "sujeita ao aval do orientador", porque não há registro do aval.
 - **Sumário**: é um campo do Word; atualizar com F9 ao abrir o arquivo (o PDF já saiu atualizado).
+
+## v2.0 → v2.1 (30/11/2026)
+
+**Arquivos**: `docs/entregas/CLTech - ERS v2.1.docx` e `.pdf`. A v2.0 foi movida para `docs/entregas/_versoes/`.
+
+Cassiano e Vinícius fizeram em paralelo uma revisão chamada "1.2" (29/11), mas a partir do texto da v1.1. Por isso ela não tinha o conteúdo da Sprint 3: recuperação de senha, limite de tentativas, decisão em lote, encerramento da vaga, meta de tempo, custo zero, siglas novas, testes da Sprint 3 e diagramas atualizados. A v2.1 parte da v2.0 e traz só o que a 1.2 tinha de novo:
+
+| Seção | O que mudou | Origem |
+|---|---|---|
+| Capa | "Versão 2.0" → "Versão 2.1"; numeração dos integrantes "01 –" → "01." | 1.2 |
+| Histórico das revisões | Coautores na linha 1.1 (Guilherme e Cassiano); novas linhas 1.2 e 2.1 | 1.2 |
+| 1.2.3 Missão | Sai "em pelo menos 50%"; entra "proporcionando uma seleção mais ampla" | 1.2 |
+| RF01-A3 | "preencher" → "preenche" | 1.2 |
+| RFs, RNFs, casos de teste e apêndices | Pontuação padronizada: "[RF 01]:", "A1.", "CT001:", "Apêndice A:" | 1.2 |
+| 3.1 Cronograma | "03/Ago - 09/Ago" → "03/Ago a 09/Ago" | 1.2 |
+| Apêndice A | Link do repositório no GitHub | 1.2 (o título estava sem conteúdo) |
+| Registro de mudanças | Parágrafo da versão 2.1 | — |
+| Sumário | Regerado no Word | — |
+
+**O que não veio da 1.2:** os diagramas da seção 5. Os da 1.2 são os da Sprint 2, com a nota "RN005: e-mail ainda não implementado". O Apêndice D também não veio, porque só tinha o título: as limitações continuam no B.5.
