@@ -6,6 +6,10 @@ import { PageContainer } from "@/components/layout/AppShell";
 import { ButtonLink, EmptyState } from "@/components/ui";
 import { ChallengeWorkspace } from "./ChallengeWorkspace";
 
+// Corrige código (correção em segundo plano via keepAlive, que vive até o fim da função):
+// 300s é o teto do plano Hobby com Fluid compute.
+export const maxDuration = 300;
+
 export const metadata = { title: "Teste de código" };
 
 export default async function DesafioPage({

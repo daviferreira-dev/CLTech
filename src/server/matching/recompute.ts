@@ -47,6 +47,8 @@ export async function recomputeJobMatchesForCandidate(candidateId: string): Prom
   await upsertMatches(candidateId, jobs, signals);
 }
 
+export const RECOMPUTE_BATCH = 10;
+
 /** Gatilho 3: publicação de uma vaga — cria JobMatch inicial para todo candidato com currículo vigente ou tecnologias no perfil. */
 export async function recomputeJobMatchesForJob(jobId: string): Promise<void> {
   const job = await prisma.job.findUnique({ where: { id: jobId }, select: { id: true, technologies: true } });
@@ -57,12 +59,26 @@ export async function recomputeJobMatchesForJob(jobId: string): Promise<void> {
     select: { id: true },
   });
 
-  await Promise.all(
-    candidates.map(async (candidate) => {
-      const signals = await getCandidateSignals(candidate.id);
-      await upsertMatches(candidate.id, [job], signals);
-    }),
-  );
+  // Lotes pequenos: com connection_limit=1 no pooler, um Promise.all sobre todos os candidatos
+  // enfileira centenas de queries e estoura o pool_timeout das outras requisições.
+  // ponytail: lotes em série dentro da função; fila/cron se a base de candidatos crescer muito.
+  // Falha de um candidato não impede os demais: loga cada uma e lança tudo junto no fim.
+  const failures: unknown[] = [];
+  for (let i = 0; i < candidates.length; i += RECOMPUTE_BATCH) {
+    const settled = await Promise.allSettled(
+      candidates.slice(i, i + RECOMPUTE_BATCH).map(async (candidate) => {
+        const signals = await getCandidateSignals(candidate.id);
+        await upsertMatches(candidate.id, [job], signals);
+      }),
+    );
+    for (const r of settled) {
+      if (r.status === "rejected") {
+        logSafeError(`matching:recompute job ${jobId}`, r.reason);
+        failures.push(r.reason);
+      }
+    }
+  }
+  if (failures.length > 0) throw new AggregateError(failures, `Recálculo da vaga ${jobId}: ${failures.length} candidato(s) falharam.`);
 }
 
 async function upsertMatches(

@@ -7,8 +7,8 @@ import { ApiError } from "@/lib/errors";
 import { encrypt } from "@/server/crypto";
 import { createJob, publishJob, setStages } from "@/server/jobs/builder";
 import { createChallenge, listChallenges, updateChallenge } from "@/server/code-test/challenges";
-import { openChallenge, runVisibleTests, saveDraft, submitChallenge } from "@/server/code-test/session";
-import { ERROR_RETRY_MS, gradeSubmission, waitForPendingGradings } from "@/server/code-test/grading";
+import { RUN_LOCK_MS, openChallenge, runVisibleTests, saveDraft, submitChallenge } from "@/server/code-test/session";
+import { ERROR_RETRY_MS, SandboxBudgetExceededError, gradeSubmission, runCases, waitForPendingGradings } from "@/server/code-test/grading";
 import { getApplicationDetail } from "@/server/applications/detail";
 import { setSandboxForTesting, SandboxUnavailableError, type Sandbox, type SandboxRunInput } from "@/server/sandbox";
 import { MAX_TEST_RUNS } from "@/lib/codeTest";
@@ -25,13 +25,17 @@ class FakeSandbox implements Sandbox {
   /** Simula o sandbox inteiro fora do ar, para qualquer programa. */
   down = false;
   unsupported = new Set<string>();
+  /** Roda no meio da execução, enquanto o "HTTP" ao sandbox está pendente. */
+  during?: () => Promise<void>;
   supports(language: string) {
     return !this.unsupported.has(language);
   }
   async run({ sourceCode, stdin }: SandboxRunInput) {
     this.calls += 1;
+    await this.during?.();
     const program = sourceCode.trim();
     if (program === "INFRA" || this.down) throw new SandboxUnavailableError("fake fora do ar");
+    if (program === "CRASH") throw new Error("bug inesperado, não é infraestrutura");
     if (program === "BROKEN") return { outcome: "COMPILE_ERROR" as const, stdout: "", diagnostics: "SyntaxError" };
     if (program === "SLOW") await new Promise((resolve) => setTimeout(resolve, 400));
     if (program === "SUM") {
@@ -242,6 +246,51 @@ describe("execuções de teste (US2.5–2.7, FR-207)", () => {
     expect((rejected[0]!.reason as ApiError).code).toBe("RUN_IN_PROGRESS");
   });
 
+  it("não segura transação aberta durante o HTTP ao sandbox; a execução já está reservada", async () => {
+    const { user, application, challenge } = await setup();
+    await openChallenge(user.id, application.id);
+    const seen: Array<{ openTx: number; testRunCount: number }> = [];
+    sandbox.during = async () => {
+      const [row] = await prisma.$queryRaw<Array<{ n: number }>>`
+        SELECT count(*)::int AS n FROM pg_stat_activity
+        WHERE datname = current_database() AND backend_type = 'client backend' AND pid <> pg_backend_pid()
+          AND state LIKE 'idle in transaction%'`;
+      const draft = await prisma.codeDraft.findUniqueOrThrow({
+        where: { applicationId_challengeId: { applicationId: application.id, challengeId: challenge.id } },
+      });
+      seen.push({ openTx: row!.n, testRunCount: draft.testRunCount });
+    };
+    await runVisibleTests(user.id, application.id, { language: "python", sourceCode: "SUM" });
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.every((s) => s.openTx === 0 && s.testRunCount === 1)).toBe(true);
+  });
+
+  it("trava esquecida (processo morreu) expira; trava recente segura RUN_IN_PROGRESS", async () => {
+    const { user, candidate, application } = await setup();
+    await openChallenge(user.id, application.id);
+    await prisma.candidate.update({ where: { id: candidate.id }, data: { codeRunStartedAt: new Date() } });
+    await expectApiError(runVisibleTests(user.id, application.id, { language: "python", sourceCode: "SUM" }), "RUN_IN_PROGRESS");
+
+    await prisma.candidate.update({ where: { id: candidate.id }, data: { codeRunStartedAt: new Date(Date.now() - RUN_LOCK_MS - 1000) } });
+    const result = await runVisibleTests(user.id, application.id, { language: "python", sourceCode: "SUM" });
+    expect(result.testRunCount).toBe(1);
+    expect((await prisma.candidate.findUniqueOrThrow({ where: { id: candidate.id } })).codeRunStartedAt).toBeNull();
+  });
+
+  it("erro inesperado (não de infraestrutura) também devolve a execução e solta a trava", async () => {
+    const { user, candidate, application } = await setup();
+    await openChallenge(user.id, application.id);
+    await expect(runVisibleTests(user.id, application.id, { language: "python", sourceCode: "CRASH" })).rejects.toThrow("bug inesperado");
+    expect((await openChallenge(user.id, application.id)).testRunCount).toBe(0);
+    expect((await prisma.candidate.findUniqueOrThrow({ where: { id: candidate.id } })).codeRunStartedAt).toBeNull();
+  });
+
+  it("runCases não começa um caso que não cabe no prazo", async () => {
+    const cases = [{ case: { input: "1", expectedOutput: "1", hidden: false }, index: 0 }];
+    await expect(runCases(cases, "python", "ECHO", 5, Date.now() + 1000)).rejects.toBeInstanceOf(SandboxBudgetExceededError);
+    expect(sandbox.calls).toBe(0);
+  });
+
   it("falha do sandbox não consome execução do candidato", async () => {
     const { user, application } = await setup();
     await openChallenge(user.id, application.id);
@@ -426,5 +475,20 @@ describe("correção automática (US3, SC-201, SC-205)", () => {
     const submission = await prisma.codeSubmission.findFirstOrThrow({ where: { applicationId: view.applicationId } });
     await gradeSubmission(submission.id);
     expect(await prisma.evaluation.count({ where: { applicationId: application.id, type: "CODE_TEST" } })).toBe(1);
+  });
+});
+
+describe("orçamento de tempo da correção", () => {
+  it("sem tempo para os casos, a submissão volta para a fila em vez de virar erro", async () => {
+    const { user, application, challenge } = await setup();
+    await openChallenge(user.id, application.id);
+    const submission = await prisma.codeSubmission.create({
+      data: { applicationId: application.id, challengeId: challenge.id, language: "python", sourceCode: encrypt("SUM"), submittedBy: "CANDIDATE" },
+    });
+    await gradeSubmission(submission.id, 0);
+    const after = await prisma.codeSubmission.findUniqueOrThrow({ where: { id: submission.id } });
+    expect(after.executionStatus).toBe("QUEUED");
+    expect(after.evaluationId).toBeNull();
+    expect(sandbox.calls).toBe(0);
   });
 });
