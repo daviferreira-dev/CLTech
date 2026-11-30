@@ -15,6 +15,7 @@ skinparam ActivityDiamondBorderColor #C2903A
 |#FFFFFF|Recrutador|
 start
 :Avança a candidatura para a etapa\nTeste de Código;
+:O candidato recebe o e-mail com\no link e o prazo do teste;
 
 |#F3F6FA|Candidato|
 :Abre o desafio em "Minhas Candidaturas";
@@ -96,6 +97,7 @@ if (Falha técnica do sandbox?) then (sim)
   else (sim)
     :Marca a submissão como erro de correção;
     :Registra a falha no log monitorado\npela equipe técnica;
+    note right: Depois de 5 min, na próxima consulta\ncom o sandbox no ar, volta para a fila
     |Candidato|
     :Vê "Correção pendente";
     stop

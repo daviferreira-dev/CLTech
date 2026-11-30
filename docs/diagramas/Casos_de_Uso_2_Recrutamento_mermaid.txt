@@ -1,0 +1,53 @@
+%% CLTech - Casos de Uso (2/2): Recrutador e Administrador. Revisado em 30/11/2026. Equivale a Casos_de_Uso_2_Recrutamento.puml
+flowchart LR
+    Recrutador(["Ator: Recrutador"])
+    Administrador(["Ator: Administrador"])
+    IA(["Ator: Sistema (IA)"])
+    Administrador ==>|generalização: é um Recrutador| Recrutador
+
+    subgraph CLTech
+        direction TB
+        Login([Realizar Login])
+        Vaga([Criar Vaga])
+        Config([Configurar Pipeline])
+        Pub([Publicar Vaga])
+        Encerrar([Encerrar Vaga])
+        Visao([Ver Visão Geral das Vagas])
+        Desafios([Gerenciar Catálogo de Desafios<br/>só o Administrador cria e edita])
+        Modelos([Gerenciar Modelos de E-mail])
+        Painel([Visualizar Painel de Recrutamento])
+        Analisar([Analisar Perfil do Candidato])
+        Rel([Visualizar Relatório])
+        Dec([Registrar Decisão<br/>motivo e retorno ao reprovar])
+        Ficha([Preencher Ficha de Entrevista<br/>só o RH vê])
+        Reuniao([Marcar Reunião])
+        Lote([Decidir em Lote])
+        BuscaCand([Buscar Candidatos])
+        Hist([Visualizar Histórico])
+        Conv([Convidar para Nova Vaga<br/>atalho para a lista de vagas])
+        Email([Enviar E-mails do Processo])
+        Match([Calcular Percentual de Match])
+        Velocidade([Acompanhar Indicadores de Velocidade<br/>tempo até a proposta e candidatos parados])
+        Resumo([Receber Resumo Diário por E-mail<br/>candidatos parados esperando o RH])
+    end
+
+    Recrutador --- Login & Vaga & Painel & Analisar & BuscaCand & Encerrar & Visao & Modelos & Velocidade & Resumo
+    Administrador --- Desafios
+    IA --- Match & Email & Resumo
+
+    Velocidade -.->|extend| Painel
+    Velocidade -.->|extend| Visao
+    Vaga -.->|include| Config
+    Pub -.->|extend| Vaga
+    Pub -.->|include| Match
+    Desafios -.->|extend| Config
+    Analisar -.->|include| Rel
+    Analisar -.->|include| Dec
+    Ficha -.->|extend| Analisar
+    Reuniao -.->|extend| Dec
+    Lote -.->|extend| Dec
+    Dec -.->|include| Email
+    Encerrar -.->|include| Email
+    Modelos -.->|extend| Email
+    Hist -.->|extend| BuscaCand
+    Conv -.->|extend| BuscaCand

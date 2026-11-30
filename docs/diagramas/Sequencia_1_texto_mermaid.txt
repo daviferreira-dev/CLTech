@@ -6,6 +6,8 @@ sequenceDiagram
     participant TC as Tela de Vaga (JobBuilder)
     participant SIS as Sistema CLTech
     participant BD as Banco de Dados
+    participant EM as E-mail (SMTP)
+    actor CAND as Candidatos
 
     RH->>TC: Clica em "Nova vaga"
     RH->>TC: Preenche título, descrição, empresa, local, modalidade, senioridade, tecnologias e requisitos mínimos
@@ -22,6 +24,9 @@ sequenceDiagram
             TC->>SIS: Lista os desafios do catálogo
             SIS-->>TC: Desafios disponíveis
             RH->>TC: Escolhe o desafio, as linguagens e o prazo (5 a 240 min)
+        end
+        opt Personalizar o e-mail de quem entra na etapa
+            RH->>TC: Escolhe o modelo padrão, um modelo da biblioteca, texto próprio ou nenhum e-mail
         end
         TC->>SIS: Envia o pipeline completo, já ordenado
         SIS->>BD: Substitui as etapas numa transação serializável
@@ -41,6 +46,15 @@ sequenceDiagram
     else Falta tecnologia, requisito, etapa ou desafio do teste (RF04-A1)
         SIS-->>TC: Recusa e lista o que falta
         TC-->>RH: Destaca os campos pendentes e mantém o rascunho
+    end
+
+    opt Recrutador encerra a vaga publicada
+        RH->>TC: Clica em Encerrar vaga e confirma
+        TC->>SIS: Solicita o encerramento
+        SIS->>BD: Em uma transação: vaga Encerrada e candidaturas em andamento reprovadas (motivo "vaga encerrada")
+        SIS-->>TC: Vaga encerrada
+        SIS-)EM: Envia o e-mail "vaga encerrada" a cada candidato afetado
+        EM-)CAND: E-mail entregue (falha só vai ao log)
     end
 
     opt Recrutador edita uma vaga já publicada (RF04-A2)

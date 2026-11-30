@@ -1,0 +1,70 @@
+%% CLTech - Atividade: Teste de Código e Correção Automática [RF05 + RF06]. Revisado em 20/11/2026. Equivale a Atividade_2_Correcao.puml
+flowchart TB
+    subgraph Recrutador
+        direction TB
+        R1([Início]) --> R2[Avança a candidatura para a etapa Teste de Código<br/>o candidato recebe o e-mail com o link e o prazo]
+        R3[Vê o relatório: score e resultado de cada caso]
+        R4[Decide avançar ou reprovar<br/>a correção nunca move a etapa sozinha]
+        R5([Fim])
+    end
+    subgraph Candidato
+        direction TB
+        C1[Abre o desafio em Minhas Candidaturas]
+        C2[Escreve o código]
+        C3[Vê o resultado de cada caso ou o erro de compilação - RF05-A2]
+        C4[Vê Correção em andamento]
+        C5[Vê Correção pendente]
+        C6[Vê Correção concluída, sem a nota]
+    end
+    subgraph Sistema
+        direction TB
+        D1{Candidatura na etapa<br/>Teste de Código?}
+        S0([Informa que o desafio não está disponível - fim])
+        S1[Na 1ª abertura cria o rascunho e grava o início.<br/>Prazo pelo relógio do servidor: reabrir não reinicia.<br/>Exibe enunciado, casos visíveis, linguagens e tempo restante]
+        S2[Salva o rascunho automaticamente, cifrado]
+        D2{Clicou em Testar?}
+        D3{Ainda há execuções?<br/>padrão 20}
+        S3[Recusa e informa que resta submeter]
+        D4{Sandbox<br/>respondeu?}
+        S4[Informa indisponibilidade, sem consumir execução]
+        S5[Conta a execução]
+        D5{Submeteu ou o<br/>tempo acabou?}
+        D6{O tempo<br/>esgotou?}
+        S6[Submete o último rascunho salvo - RF05-A1<br/>rotina diária faz o mesmo se a aba foi fechada]
+        S7[Submete o código enviado pelo candidato]
+        D7{Já existia<br/>submissão?}
+        S8([Recusa o reenvio - RN006, tentativa única - fim])
+        S9[Põe a submissão na fila de correção]
+        D8{Falha técnica<br/>do sandbox?}
+        D9{Já houve<br/>retentativa?}
+        S10[Reprocessa uma única vez - RF06-E1]
+        S11[Marca como erro de correção e registra no log.<br/>Depois de 5 min, na próxima consulta, volta para a fila]
+        S12[Calcula o percentual de casos aprovados e grava<br/>a Avaliação CODE_TEST. RN003: inserida, nunca alterada;<br/>trigger bloqueia UPDATE]
+    end
+    subgraph Sandbox
+        direction TB
+        B1[Executa contra os casos visíveis]
+        B2[Executa contra TODOS os casos, inclusive os ocultos<br/>RNF06: sem rede, com limite de tempo.<br/>Estouro de tempo conta como caso reprovado - RF06-A1]
+    end
+
+    R2 --> C1 --> D1
+    D1 -- não --> S0
+    D1 -- sim --> S1 --> C2 --> S2 --> D2
+    D2 -- não --> D5
+    D2 -- sim --> D3
+    D3 -- não --> S3 --> D5
+    D3 -- sim --> B1 --> D4
+    D4 -- não --> S4 --> D5
+    D4 -- sim --> S5 --> C3 --> D5
+    D5 -- ainda não --> C2
+    D5 -- sim --> D6
+    D6 -- sim --> S6 --> D7
+    D6 -- não --> S7 --> D7
+    D7 -- sim --> S8
+    D7 -- não --> S9 --> C4 --> B2 --> D8
+    D8 -- sim --> D9
+    D9 -- não --> S10 --> B2
+    D9 -- sim --> S11 --> C5
+    D8 -- não --> S12
+    S12 --> C6
+    S12 --> R3 --> R4 --> R5

@@ -1,0 +1,46 @@
+%% CLTech - Atividade: Candidatura a uma Vaga [RF03 + RN001]. Revisado em 20/11/2026. Equivale a Atividade_1_Candidatura.puml
+flowchart TB
+    subgraph Candidato
+        direction TB
+        C1([Início]) --> C2[Acessa a listagem de vagas<br/>pública, não exige login]
+        C3[Aplica busca e filtros<br/>texto, tecnologia, modalidade, senioridade]
+        C4[Ajusta os filtros]
+        C5[Abre os detalhes da vaga]
+        C6[Clica em Candidatar-se]
+        C7[É levado ao login ou cadastro<br/>e conclui a autenticação]
+        C8[Envia o currículo em Meu Perfil]
+        C9[Vê Candidatura enviada e acompanha<br/>em Minhas Candidaturas]
+        C10[Recebe o e-mail candidatura recebida<br/>em segundo plano, falha só vai ao log]
+    end
+    subgraph Sistema
+        direction TB
+        S1[Consulta vagas publicadas e exibe título,<br/>empresa, local, modalidade e tecnologias.<br/>Logado com currículo: mostra o % de match já calculado]
+        S2[Recalcula a lista]
+        D1{Há vagas<br/>correspondentes?}
+        S3[Informa que nenhuma vaga corresponde<br/>e sugere ampliar a busca - RF03-A1]
+        S4[Exibe descrição, requisitos<br/>e etapas do processo]
+        D2{Está<br/>autenticado?}
+        S5[Retorna à vaga de origem]
+        D3{Possui currículo<br/>vigente?}
+        S6[Orienta a enviar o currículo antes]
+        D4{A vaga ainda<br/>está aberta?}
+        S7([Informa que a vaga fechou - fim])
+        S8[Calcula o score de compatibilidade<br/>tecnologias da vaga x currículo, perfil e GitHub.<br/>RN001: antes da candidatura existir; sem sinal o score é 0]
+        S9[Em uma transação grava a candidatura na 1ª etapa,<br/>o histórico e a Avaliação RESUME_MATCH, imutável - RN003]
+        D5{Índice único<br/>violado?}
+        S10([Recusa e exibe o status atual<br/>do processo - RF03-A2 - fim])
+        S11[Disponibiliza a candidatura com o score<br/>no painel do recrutador]
+        S12([Fim])
+    end
+
+    C2 --> S1 --> C3 --> S2 --> D1
+    D1 -- não --> S3 --> C4 --> C3
+    D1 -- sim --> C5 --> S4 --> C6 --> D2
+    D2 -- não --> C7 --> S5 --> D3
+    D2 -- sim --> D3
+    D3 -- não --> S6 --> C8 --> C6
+    D3 -- sim --> D4
+    D4 -- não --> S7
+    D4 -- sim --> S8 --> S9 --> D5
+    D5 -- sim --> S10
+    D5 -- não --> C9 --> C10 --> S11 --> S12
