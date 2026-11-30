@@ -4,7 +4,7 @@
 
 **Created**: 2026-10-20
 
-**Status**: Draft
+**Status**: Implementada (Sprint 3)
 
 **Input**: User description: "Fluxo funcional das telas, principalmente do recrutamento e
 para o candidato que vai acessar essas vagas."

@@ -4,7 +4,7 @@
 
 **Created**: 2026-10-20
 
-**Status**: Draft
+**Status**: Implementada (Sprint 3)
 
 **Input**: Semana 16 do cronograma do ERS ("Testes e LGPD — execução dos casos de teste,
 auditoria de criptografia"), `RNF05`, `RN004`, caso de teste `CT-RNF05`, Princípio I da

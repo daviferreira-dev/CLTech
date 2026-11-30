@@ -4,7 +4,7 @@
 
 **Created**: 2026-10-16
 
-**Status**: Draft
+**Status**: Implementada (Sprint 2)
 
 **Input**: User description: "Sprint 2 da CLTech (entrega 26/10/2026): o recrutador passa a
 criar vagas e montar o pipeline de seleção (RF04); o sistema calcula automaticamente o

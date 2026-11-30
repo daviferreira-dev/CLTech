@@ -4,7 +4,7 @@
 
 **Created**: 2026-10-20
 
-**Status**: Draft
+**Status**: Implementada (Sprint 3; correção no Judge0 público)
 
 **Input**: RF05 (candidato resolve desafio de código no ambiente da plataforma) e RF06
 (correção automática da submissão), ambos agendados para a Sprint 3 em
