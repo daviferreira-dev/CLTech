@@ -252,13 +252,53 @@ Conta: `recrutador@3aq.dev` (local).
 
 ### Plano B, sem internet ou se o site cair
 
-- **Gravação de tela** de 3 a 4 minutos com os dois roteiros acima, feita no ambiente local na semana
-  anterior, salva no notebook e num pendrive. (Ainda não existe; alguém precisa gravar.)
+- **Gravação de tela** de cerca de 3 minutos, seguindo o roteiro da seção 3.1, salva no notebook, num
+  pendrive e na pasta de entrega do Drive. (Ainda não existe; alguém precisa gravar.)
 - **Capturas** já prontas em `docs/entregas/evidencias-sprint3/telas/` (22 imagens: home, vagas,
   detalhe da vaga, entrar, cadastro, privacidade, perfil, minhas candidaturas, painel, vagas do
   recrutador, busca de candidatos). Faltam capturas do teste de código, do relatório do candidato e da
   ficha de entrevista: tirar junto com a gravação.
 - Copiar tudo para o notebook, sem depender de nuvem.
+
+### 3.1 Roteiro do vídeo de contingência (cerca de 3 minutos)
+
+É o plano B da demonstração e um item da rubrica (critério 8: "vídeo de contingência do fluxo
+principal gravado"). Grave em **produção** (`https://cltech-3aq.vercel.app`), com as contas de
+demonstração criadas em 04/12/2026. Os e-mails estão no cartão 13 do Trello; as senhas ficam com o Davi.
+
+| Papel | Conta | Estado em 04/12 |
+|---|---|---|
+| Candidata | Ana Demo (`fdavi07+cltech-candidato@gmail.com`) | Currículo fictício enviado; candidatura na "Desenvolvedor(a) Frontend React Pleno" com o teste "Soma de inteiros" já corrigido (2 de 2 casos de exemplo) |
+| Recrutador | Recrutador Demo 3aq (`fdavi07+cltech-recrutador@gmail.com`) | Papel ADMIN |
+
+**Antes de gravar:**
+- Gravador: **Win + Alt + R** (Xbox Game Bar) ou OBS.
+- Duas janelas: Chrome normal com a **Ana** e janela anônima com o **recrutador**, os dois já logados. No
+  mesmo navegador, uma conta derruba a outra.
+- Zoom do navegador em 125%, notificações e abas extras fechadas, tema claro.
+- Arquivos à mão: `tests/e2e/fixtures/cv-valido.pdf` e `tests/e2e/fixtures/cv-invalido.txt`.
+- A narração pode ser gravada junto ou depois. Sem narração, use legendas curtas.
+
+| # | Tempo | Tela | O que fazer | Narração |
+|---|---|---|---|---|
+| 1 | 0:00–0:15 | Página inicial | Mostrar a home | "Este é o CLTech, portal de recrutamento técnico da 3aq. A máquina faz a triagem; quem decide é sempre o recrutador." |
+| 2 | 0:15–0:40 | **Ana** → Vagas | Buscar "React" e mostrar os percentuais de compatibilidade | "O candidato vê as vagas com a compatibilidade calculada a partir do currículo e do GitHub." |
+| 3 | 0:40–1:00 | **Ana** → "Engenheiro(a) de Software Sênior" | Mostrar os 33%, "Encontradas: Docker" e "Faltando: Python, FastAPI". **Não** clicar em Candidatar-se, para a vaga continuar livre para a Mostra | "A nota é explicável: mostra o que o candidato tem e o que falta." |
+| 4 | 1:00–1:10 | **Ana** → "Frontend React Pleno" | Mostrar "Candidatura enviada" no lugar do botão | "Exceção: não é possível se candidatar duas vezes." |
+| 5 | 1:10–1:25 | **Ana** → Meu perfil | Enviar `cv-invalido.txt` e mostrar "Envie um arquivo PDF ou DOCX válido" | "Exceção: o sistema recusa arquivos que não são currículo, conferindo o conteúdo real do arquivo." |
+| 6 | 1:25–1:40 | **Ana** → Desafios | Abrir "Soma de inteiros", já corrigido e em modo só leitura | "O teste de código roda no navegador e é corrigido automaticamente pelo Judge0, num ambiente isolado." |
+| 7 | 1:40–2:00 | **Recrutador** → Painel | Mostrar o gargalo do funil, os candidatos parados e o funil por vaga | "O recrutador acompanha todas as vagas: gargalo, candidatos parados e funil." |
+| 8 | 2:00–2:25 | **Recrutador** → "Frontend React Pleno" → Ana Demo | Mostrar o relatório: 67%, tecnologias, currículo e o resultado do teste caso a caso | "No relatório estão a compatibilidade, o currículo e a correção do teste. A nota não pode ser alterada." |
+| 9 | 2:25–2:40 | **Recrutador** → Reprovar | Clicar em "Confirmar reprovação" sem motivo, mostrar "Escolha o motivo da reprovação" e **Cancelar** | "Exceção: para reprovar, o motivo é obrigatório. E a decisão é sempre humana." |
+| 10 | 2:40–2:55 | **Recrutador** → Criar vaga | Preencher só o título, clicar em "Salvar rascunho", mostrar os campos em vermelho e **Descartar e sair** | "Exceção: vaga incompleta não é salva; o sistema mostra o que falta." |
+| 11 | 2:55–3:05 | Último slide ou home | Encerrar | "O código e a documentação estão no GitHub. Obrigado." |
+
+**Cuidados:**
+- Não confirme a reprovação (cena 9) nem salve a vaga (cena 10). Assim os dados da demonstração continuam prontos.
+- O card "Do anúncio à proposta" mostra "Sem dados" em produção, porque nenhuma vaga chegou à proposta.
+  Não é erro; o indicador aparece com dados no slide 8.
+- Se errar uma cena, corte na edição. O vídeo precisa ser claro, não perfeito.
+- Salve o vídeo no notebook da apresentação, num pendrive e na pasta de entrega do Drive.
 
 ---
 
